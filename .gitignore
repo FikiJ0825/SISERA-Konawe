@@ -50,3 +50,6 @@ Thumbs.db
 
 # Sampel respons BPS (eksplorasi lokal)
 .bps-samples/
+
+# File sementara Supabase CLI
+supabase/.temp/
