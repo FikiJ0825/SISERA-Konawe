@@ -25,6 +25,13 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - Kontak BPS Konawe: Jl. Inolobunggadue Unaaha, (0408) 2421019, bps7403@bps.go.id (telepon/email bisa diketuk).
 - Belum diuji di Expo Go setelah perubahan ini.
 
+## Sesi 2026-12-01 (tahap 2): palet, ikon, pratinjau infografis
+- **Bug kartu kategori Tabel** (header putih, ikon/teks hilang): `style` berbentuk fungsi pada `Pressable` ber-`className` tidak diterapkan NativeWind. Latar kini lewat `View` statis. Hindari pola itu di tempat lain.
+- **Palet baru** (`src/theme.ts` + `tailwind.config.js`, harus sinkron): biru BPS `#1E73BE`, oranye `#F28C28`, hijau `#4CAF50`, teal, ungu, kuning. `theme.accents`/`accent(i)`/`accentFor(seed)` untuk warna ikon. Header memakai `HeaderGradient` + lingkaran dekor oranye/hijau; chip aktif dan tombol utama oranye; gelembung tab bar berganti warna per tab.
+- `IconBadge` (ui.tsx): wadah ikon berwarna dengan bentuk circle/squircle/rounded/pill. Dipakai di Beranda, Lainnya, indikator, Tab Tabel (ikon tematik per subjek, `IKON_SUBJEK` di apiSource). `IndicatorCard` kini prop `index` (biru/oranye/hijau/teal/ungu).
+- **Pratinjau infografis:** `src/components/ImagePreview.tsx` (Modal, cubit/ketuk dua kali untuk zoom, tombol Buka asli). Ketuk kartu infografis di Beranda dan halaman Infografis.
+- Belum diuji di Expo Go.
+
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)
 - Uji tiap tab dengan data asli di Expo Go (`npx expo start --clear`)

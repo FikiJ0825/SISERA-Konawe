@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, useLayout } from '@/hooks/useLayout';
-import { colors } from '@/theme';
+import { accent, colors } from '@/theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 export const asIcon = (name: string | undefined, fallback: IconName = 'ellipse'): IconName =>
@@ -49,6 +49,7 @@ export function ScreenHeader({
   const insets = useSafeAreaInsets();
   return (
     <View className="overflow-hidden rounded-b-[32px] bg-primary-700 pb-6 px-5" style={{ paddingTop: insets.top + 12 }}>
+      <HeaderGradient />
       <HeaderDecor />
       <Container>
       <View className="flex-row items-center">
@@ -76,13 +77,56 @@ export function ScreenHeader({
   );
 }
 
-/** Garis gelombang dekoratif tipis seperti pada referensi UI 2. */
+/** Gradasi biru BPS untuk latar header (lebih cerah di kiri atas, lebih tua di kanan bawah). */
+export function HeaderGradient() {
+  return (
+    <LinearGradient
+      pointerEvents='none'
+      colors={[colors.primary500, colors.primary700, colors.primary800]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={StyleSheet.absoluteFill}
+    />
+  );
+}
+
+/** Lingkaran dekoratif header: memakai tiga warna logo BPS (biru, oranye, hijau) agar tidak monoton biru. */
 export function HeaderDecor() {
   return (
-    <View pointerEvents="none" className="absolute inset-0">
-      <View className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary-600/40" />
-      <View className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-primary-500/20" />
-      <View className="absolute right-10 top-10 h-24 w-24 rounded-full border border-white/10" />
+    <View pointerEvents='none' className='absolute inset-0'>
+      <View className='absolute -right-16 -top-20 h-64 w-64 rounded-full' style={{ backgroundColor: 'rgba(242,140,40,0.22)' }} />
+      <View className='absolute -left-12 top-20 h-40 w-40 rounded-full' style={{ backgroundColor: 'rgba(76,175,80,0.18)' }} />
+      <View className='absolute right-10 top-10 h-24 w-24 rounded-full border border-white/20' />
+    </View>
+  );
+}
+
+/* ---------- Wadah ikon bervariasi ---------- */
+export type BadgeShape = 'circle' | 'squircle' | 'rounded' | 'pill';
+
+/** Wadah ikon berwarna. Bentuk bergantian (lingkaran, squircle, kotak membulat, kapsul) supaya tampilan tidak seragam. */
+export function IconBadge({
+  icon,
+  accent: a = 0,
+  shape = 'squircle',
+  size = 44,
+  solid,
+}: {
+  icon: IconName;
+  accent?: number | { fg: string; bg: string };
+  shape?: BadgeShape;
+  size?: number;
+  /** true = latar penuh warna fg, ikon putih. */
+  solid?: boolean;
+}) {
+  const ac = typeof a === 'number' ? accent(a) : a;
+  const radius = shape === 'circle' ? size / 2 : shape === 'squircle' ? size * 0.38 : shape === 'rounded' ? size * 0.22 : size / 2;
+  const width = shape === 'pill' ? size * 1.3 : size;
+  return (
+    <View
+      style={{ width, height: size, borderRadius: radius, backgroundColor: solid ? ac.fg : ac.bg, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Ionicons name={icon} size={Math.round(size * 0.48)} color={solid ? '#FFFFFF' : ac.fg} />
     </View>
   );
 }
@@ -178,17 +222,14 @@ export function Card({ children, className = '', ...rest }: ViewProps & { classN
   );
 }
 
-const TILE_TINTS = [
-  { bg: colors.primary100, fg: colors.primary600 },
-  { bg: colors.orangeSoft, fg: colors.orange },
-  { bg: colors.greenSoft, fg: '#4E8F26' },
-];
+
+const TILE_RADIUS = [26, 34, 18, 30, 22, 38];
 
 export function ShortcutTile({ label, icon, tint = 0, columns = 4, onPress }: { label: string; icon: IconName; tint?: number; columns?: number; onPress?: () => void }) {
-  const t = TILE_TINTS[tint % TILE_TINTS.length];
+  const t = accent(tint);
   return (
     <Pressable onPress={onPress} className="items-center px-1.5 active:opacity-70" style={{ width: `${100 / columns}%` }} accessibilityRole="button" accessibilityLabel={label}>
-      <View className="w-full items-center justify-center rounded-[22px]" style={{ backgroundColor: t.bg, aspectRatio: 1.1, maxHeight: 76 }}>
+      <View className="w-full items-center justify-center" style={{ backgroundColor: t.bg, aspectRatio: 1.1, maxHeight: 76, borderRadius: TILE_RADIUS[tint % TILE_RADIUS.length] }}>
         <Ionicons name={icon} size={27} color={t.fg} />
       </View>
       <Text className="mt-2 text-center font-semibold text-[11.5px] leading-[15px] text-ink" numberOfLines={2} maxFontSizeMultiplier={1.15}>

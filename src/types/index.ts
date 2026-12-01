@@ -27,7 +27,7 @@ export type Publikasi = {
   warna: string;
 };
 
-export type TabelSubjek = { id: string; nama: string; jumlah: number };
+export type TabelSubjek = { id: string; nama: string; jumlah: number; ikon?: string };
 export type TabelKategori = { id: string; nama: string; ikon: string; warna: string; subjek: TabelSubjek[] };
 
 /** Satu tabel statistik pada daftar (belum berisi sel). */
@@ -51,6 +51,8 @@ export type Infografis = {
   judul: string;
   tanggal: string;
   gambarUrl?: string;
+  /** Berkas gambar asli (resolusi penuh) untuk dibuka di luar app. */
+  unduhUrl?: string;
   warna: string;
 };
 

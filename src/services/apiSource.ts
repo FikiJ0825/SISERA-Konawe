@@ -137,6 +137,7 @@ const mapInfografis = (r: Raw): Infografis => {
     judul: judul.replace(SUFIKS_INFOGRAFIS, ''),
     tanggal: m?.[1] ?? '',
     gambarUrl: urlOrUndef(r.img),
+    unduhUrl: urlOrUndef(r.dl),
     warna: warna(r.inf_id),
   };
 };
@@ -170,6 +171,14 @@ const KATEGORI_TABEL: KategoriTabel[] = [
     subjek: [539, 540, 563, 565],
   },
 ];
+
+// Ikon tematik per subjek CSA (Ionicons).
+const IKON_SUBJEK: Record<number, string> = {
+  519: 'people', 520: 'briefcase', 521: 'school', 522: 'medkit', 523: 'wallet', 524: 'shield-checkmark',
+  525: 'home', 526: 'hammer', 527: 'color-palette', 528: 'megaphone', 531: 'analytics', 532: 'storefront',
+  534: 'business', 536: 'pricetag', 539: 'earth', 540: 'map', 557: 'leaf', 558: 'flash',
+  559: 'construct', 560: 'bus', 561: 'camera', 562: 'card', 563: 'heart', 565: 'wifi',
+};
 
 type TabelRow = TabelItem & { subjekNama: string };
 
@@ -213,7 +222,7 @@ async function getTabelKategori(): Promise<TabelKategori[]> {
       warna: k.warna,
       subjek: ids
         .filter((id) => subjekMap.has(id))
-        .map((id) => ({ id: String(id), nama: subjekMap.get(id)!.nama, jumlah: subjekMap.get(id)!.jumlah })),
+        .map((id) => ({ id: String(id), nama: subjekMap.get(id)!.nama, jumlah: subjekMap.get(id)!.jumlah, ikon: IKON_SUBJEK[id] ?? 'grid' })),
     };
   }).filter((k) => k.subjek.length > 0);
 }
