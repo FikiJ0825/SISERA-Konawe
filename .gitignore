@@ -53,3 +53,15 @@ Thumbs.db
 
 # File sementara Supabase CLI
 supabase/.temp/
+
+# Dokumen hasil/laporan & bahan presentasi (file lokal, tidak perlu di GitHub)
+/*.docx
+/*.pptx
+/*.pdf
+/Screenshot *.png
+/openapi.yaml
+Referensi UI/ref logo*.jpg
+
+# Gambar hasil render untuk PPT (dibuat ulang oleh skrip docs/ppt)
+docs/ppt/iphone/
+docs/ppt/layar/
