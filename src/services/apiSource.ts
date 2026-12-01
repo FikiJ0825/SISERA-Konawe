@@ -5,11 +5,14 @@ import type {
   Indikator,
   Infografis,
   Publikasi,
+  TabelDetail,
+  TabelItem,
   TabelKategori,
   TrenPoint,
 } from '@/types';
 import type { DataSource } from './dataSource';
 import { mockSource } from './mockSource';
+import { parseTabelBps } from './tabelParser';
 
 /**
  * Sumber data WebAPI BPS Kab. Konawe, lewat proxy Supabase Edge Function (supabase/functions/bps-proxy).
@@ -113,6 +116,8 @@ const mapBrs = (r: Raw): Brs => ({
   judul: String(r.title ?? ''),
   tanggal: tanggal(r.rl_date),
   ringkasan: teks(r.abstract),
+  thumbnailUrl: urlOrUndef(r.thumbnail),
+  pdfUrl: urlOrUndef(r.pdf),
 });
 
 const mapBerita = (r: Raw): Berita => ({
@@ -136,25 +141,108 @@ const mapInfografis = (r: Raw): Infografis => {
   };
 };
 
-const IKON_KATEGORI: Record<string, string> = {
-  'Sosial dan Kependudukan': 'people',
-  'Ekonomi dan Perdagangan': 'cash',
-  'Pertanian dan Pertambangan': 'leaf',
-  Ketenagakerjaan: 'briefcase',
+// ---------- Tabel statistik ----------
+// Tabel BPS dikelompokkan dengan subjek CSA (field `subj_id` pada model statictable), sama dengan halaman
+// "Statistik menurut Subjek" di web. Endpoint `subject` dan `subcat` adalah taksonomi lama dan TIDAK
+// terhubung ke tabel (mis. subjek "Agama" tidak punya tabel), jadi tidak dipakai.
+
+type KategoriTabel = { id: string; nama: string; ikon: string; warna: string; subjek: number[] };
+const KATEGORI_TABEL: KategoriTabel[] = [
+  {
+    id: 'sosial',
+    nama: 'Statistik Demografi dan Sosial',
+    ikon: 'people',
+    warna: '#2B8CC8',
+    subjek: [519, 520, 521, 522, 523, 524, 525, 526, 527, 528],
+  },
+  {
+    id: 'ekonomi',
+    nama: 'Statistik Ekonomi',
+    ikon: 'cash',
+    warna: '#E8893A',
+    subjek: [531, 532, 534, 536, 557, 558, 559, 560, 561, 562],
+  },
+  {
+    id: 'lingkungan',
+    nama: 'Statistik Lingkungan Hidup dan Multi-domain',
+    ikon: 'leaf',
+    warna: '#4E9F2E',
+    subjek: [539, 540, 563, 565],
+  },
+];
+
+type TabelRow = TabelItem & { subjekNama: string };
+
+const mapTabelItem = (r: Raw): TabelRow => ({
+  id: String(r.table_id),
+  judul: String(r.title ?? '').trim(),
+  subjekId: String(r.subj_id),
+  subjekNama: String(r.subj ?? '').trim(),
+  diperbarui: tanggal(r.updt_date),
+  ukuran: String(r.size ?? ''),
+  excelUrl: urlOrUndef(r.excel),
+});
+
+// Daftar tabel Konawe kecil (±280 baris), jadi dimuat sekali lalu dipakai untuk kategori, subjek, dan daftar.
+let cacheTabel: Promise<TabelRow[]> | undefined;
+const getSemuaTabel = () => {
+  cacheTabel ??= listAll('statictable', {}, 40).then((rows) => rows.map(mapTabelItem));
+  cacheTabel.catch(() => {
+    cacheTabel = undefined;
+  });
+  return cacheTabel;
 };
 
 async function getTabelKategori(): Promise<TabelKategori[]> {
-  const [kategori, subjek] = await Promise.all([listAll('subcat'), listAll('subject')]);
-  return kategori
-    .map((k) => ({
-      id: String(k.subcat_id),
-      nama: String(k.title ?? ''),
-      ikon: IKON_KATEGORI[String(k.title)] ?? 'stats-chart',
-      subjek: subjek
-        .filter((s) => s.subcat_id === k.subcat_id && String(s.title ?? '').trim() !== '')
-        .map((s) => ({ id: String(s.sub_id), nama: String(s.title).trim() })),
-    }))
-    .filter((k) => k.nama && k.subjek.length > 0);
+  const semua = await getSemuaTabel();
+  const subjekMap = new Map<number, { nama: string; jumlah: number }>();
+  for (const t of semua) {
+    const id = Number(t.subjekId);
+    const cur = subjekMap.get(id) ?? { nama: t.subjekNama, jumlah: 0 };
+    cur.jumlah += 1;
+    subjekMap.set(id, cur);
+  }
+  const dikenal = new Set(KATEGORI_TABEL.flatMap((k) => k.subjek));
+  return KATEGORI_TABEL.map((k, i, arr) => {
+    // Subjek baru yang belum ada di peta masuk ke kategori terakhir (Multi-domain) agar tidak hilang.
+    const ids = [...k.subjek, ...(i === arr.length - 1 ? [...subjekMap.keys()].filter((id) => !dikenal.has(id)) : [])];
+    return {
+      id: k.id,
+      nama: k.nama,
+      ikon: k.ikon,
+      warna: k.warna,
+      subjek: ids
+        .filter((id) => subjekMap.has(id))
+        .map((id) => ({ id: String(id), nama: subjekMap.get(id)!.nama, jumlah: subjekMap.get(id)!.jumlah })),
+    };
+  }).filter((k) => k.subjek.length > 0);
+}
+
+async function getTabelBySubjek(subjekId: string) {
+  const semua = (await getSemuaTabel()).filter((t) => t.subjekId === subjekId);
+  return {
+    nama: semua[0]?.subjekNama ?? '',
+    tabel: semua.map(({ subjekNama: _n, ...t }) => t),
+  };
+}
+
+async function getTabelDetail(id: string): Promise<TabelDetail | undefined> {
+  if (!/^\d+$/.test(id)) return undefined;
+  const json = await request(`/view/domain/${domain()}/model/statictable/lang/ind/id/${id}`);
+  const d = json.data as Raw | undefined;
+  if (!d || typeof d.table !== 'string') return undefined;
+  const { lebar, baris } = parseTabelBps(d.table);
+  return {
+    id,
+    judul: String(d.title ?? '').trim(),
+    subjekId: String(d.subcsa_id ?? ''),
+    subjek: String(d.subcsa ?? '').trim(),
+    diperbarui: tanggal(d.updt_date),
+    ukuran: String(d.size ?? ''),
+    excelUrl: urlOrUndef(d.excel),
+    lebar,
+    baris,
+  };
 }
 
 // ---------- Indikator (data dinamis) ----------
@@ -407,10 +495,12 @@ export const apiSource: DataSource = {
   nama: 'api',
   getIndikator,
   getIndikatorById: async (id) => (await getIndikator()).find((x) => x.id === id),
-  getPublikasi: async () => (await listPage('publication')).rows.map(mapPublikasi),
+  getPublikasi: async () => (await listAll('publication', {}, 5)).map(mapPublikasi),
   getTabelKategori,
-  getInfografis: async () => (await listPage('infographic')).rows.map(mapInfografis),
-  getBrs: async () => (await listPage('pressrelease')).rows.map(mapBrs),
+  getTabelBySubjek,
+  getTabelDetail,
+  getInfografis: async () => (await listAll('infographic', {}, 5)).map(mapInfografis),
+  getBrs: async () => (await listAll('pressrelease', {}, 5)).map(mapBrs),
   getBerita: async () => (await listPage('news')).rows.map(mapBerita),
   // Tidak tersedia di WebAPI BPS.
   getJadwalRilis: () => mockSource.getJadwalRilis(),

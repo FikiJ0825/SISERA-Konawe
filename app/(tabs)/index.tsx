@@ -3,8 +3,8 @@ import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { IndicatorCard, InfografisCard, PublicationRow } from '@/components/cards';
-import { Card, Container, HeaderDecor, SearchBar, SectionHeader, ShortcutTile, StateView, keyboardScrollProps, type IconName } from '@/components/ui';
+import { BrsCard, IndicatorCard, InfografisCard, PublicationRow } from '@/components/cards';
+import { Card, Container, HeaderDecor, SearchBar, SectionHeader, ShortcutTile, StateView, asIcon, keyboardScrollProps, type IconName } from '@/components/ui';
 import { env } from '@/config/env';
 import { useBrs, useInfografis, useIndikator, useKontak, usePublikasi, useTabelKategori } from '@/hooks/useData';
 import { useLayout } from '@/hooks/useLayout';
@@ -121,29 +121,22 @@ export default function Beranda() {
       ) : null}
       {tab === 'Tabel'
         ? (tabel.data ?? []).slice(0, 3).map((k) => (
-            <Card key={k.id} className="mx-5 mb-3 flex-row items-center p-4">
-              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary-100">
-                <Ionicons name="grid" size={20} color={colors.primary700} />
-              </View>
-              <View className="ml-3.5 flex-1">
-                <Text className="font-bold text-[14px] text-ink">{k.nama}</Text>
-                <Text className="font-medium text-[12px] text-muted">{k.subjek.length} subjek</Text>
-              </View>
-            </Card>
+            <Pressable key={k.id} onPress={() => router.push('/tabel')} className="active:opacity-80">
+              <Card className="mx-5 mb-3 flex-row items-center p-4">
+                <View className="h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: `${k.warna}22` }}>
+                  <Ionicons name={asIcon(k.ikon, 'grid')} size={20} color={k.warna} />
+                </View>
+                <View className="ml-3.5 flex-1">
+                  <Text className="font-bold text-[14px] text-ink">{k.nama}</Text>
+                  <Text className="font-medium text-[12px] text-muted">{k.subjek.length} subjek</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              </Card>
+            </Pressable>
           ))
         : null}
       {tab === 'BRS'
-        ? (brs.data ?? []).slice(0, 3).map((b) => (
-            <Card key={b.id} className="mx-5 mb-3 flex-row items-center p-4">
-              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-orange-soft">
-                <Ionicons name="megaphone" size={20} color={colors.orange} />
-              </View>
-              <View className="ml-3.5 flex-1">
-                <Text className="font-bold text-[13.5px] leading-5 text-ink" numberOfLines={2}>{b.judul}</Text>
-                <Text className="font-medium text-[12px] text-muted">{formatTanggal(b.tanggal)}</Text>
-              </View>
-            </Card>
-          ))
+        ? (brs.data ?? []).slice(0, 3).map((b) => <BrsCard key={b.id} item={b} />)
         : null}
 
       {/* Infografis */}
@@ -159,8 +152,8 @@ export default function Beranda() {
       <Card className="mx-5 p-5">
         <Text className="font-bold text-[15px] text-ink">{kontak.data?.nama ?? 'BPS Kabupaten Konawe'}</Text>
         <ContactLine icon="location-outline" text={kontak.data?.alamat} />
-        <ContactLine icon="call-outline" text={kontak.data?.telepon} />
-        <ContactLine icon="mail-outline" text={kontak.data?.email} />
+        <ContactLine icon="call-outline" text={kontak.data?.telepon} href={kontak.data?.telepon && kontak.data.telepon !== '-' ? `tel:${kontak.data.telepon.replace(/[^\d+]/g, '')}` : undefined} />
+        <ContactLine icon="mail-outline" text={kontak.data?.email} href={kontak.data?.email && kontak.data.email !== '-' ? `mailto:${kontak.data.email}` : undefined} />
         <Pressable onPress={() => kontak.data?.website && Linking.openURL(kontak.data.website)} className="mt-4 min-h-11 flex-row items-center justify-center rounded-2xl bg-primary-700 px-4 py-2.5">
           <Ionicons name="globe-outline" size={18} color="#fff" />
           <Text className="ml-2 shrink font-bold text-[13.5px] text-white">Kunjungi konawekab.bps.go.id</Text>
@@ -173,11 +166,18 @@ export default function Beranda() {
   );
 }
 
-function ContactLine({ icon, text }: { icon: IconName; text?: string }) {
-  return (
-    <View className="mt-3 flex-row items-start">
+function ContactLine({ icon, text, href }: { icon: IconName; text?: string; href?: string }) {
+  const body = (
+    <>
       <Ionicons name={icon} size={17} color={colors.primary600} />
-      <Text className="ml-2.5 flex-1 font-medium text-[13px] leading-[19px] text-muted">{text ?? '-'}</Text>
-    </View>
+      <Text className={`ml-2.5 flex-1 font-medium text-[13px] leading-[19px] ${href ? 'text-primary-600' : 'text-muted'}`}>{text ?? '-'}</Text>
+    </>
+  );
+  return href ? (
+    <Pressable onPress={() => Linking.openURL(href)} className="mt-3 flex-row items-start active:opacity-70" accessibilityRole="link">
+      {body}
+    </Pressable>
+  ) : (
+    <View className="mt-3 flex-row items-start">{body}</View>
   );
 }

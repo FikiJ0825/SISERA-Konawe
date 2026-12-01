@@ -16,6 +16,15 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - Keep-alive Supabase via GitHub Actions (PR #1, #2)
 - Laporan progres bulan 1 dan bahan presentasi (docx/pptx lokal, belum di-commit)
 
+## Sesi 2026-12-01 (lanjutan): tabel, gambar, BRS, kontak
+- **Tab Tabel** kini mengikuti web BPS: 3 kategori CSA berwarna (Demografi dan Sosial = biru, Ekonomi = oranye, Lingkungan Hidup dan Multi-domain = hijau; kartu terisi penuh warna saat dibuka) → subjek → `app/tabel-subjek/[id].tsx` (daftar tabel + cari) → `app/tabel-detail/[id].tsx` (tabel native geser horizontal + tombol Excel).
+- **Penyebab tabel kosong:** endpoint `subject`/`subcat` adalah taksonomi lama dan tidak terhubung ke tabel (mis. "Agama" tidak punya tabel). Tabel (`statictable`, 280 tabel) memakai `subj_id` CSA (519–565). Peta `subj_id → kategori` ada di `KATEGORI_TABEL` (`src/services/apiSource.ts`); subjek baru yang belum terpetakan masuk kategori terakhir. Semua tabel dimuat sekali (28 halaman) lalu di-cache.
+- `src/services/tabelParser.ts`: parser HTML tabel BPS (format baru dan format lama hasil ekspor Excel; colspan/rowspan). Diuji pada ±10 tabel asli.
+- **Gambar:** API sudah memberi `cover`/`img`/`thumbnail`, hanya sebelumnya tidak dirender. `CoverArt` kini memakai `expo-image` (prop `uri`). Publikasi dan BRS membuka PDF saat diketuk.
+- BRS, publikasi, infografis memuat sampai 5 halaman (bukan hanya 10 pertama).
+- Kontak BPS Konawe: Jl. Inolobunggadue Unaaha, (0408) 2421019, bps7403@bps.go.id (telepon/email bisa diketuk).
+- Belum diuji di Expo Go setelah perubahan ini.
+
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)
 - Uji tiap tab dengan data asli di Expo Go (`npx expo start --clear`)

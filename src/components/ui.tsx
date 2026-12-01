@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useSegments } from 'expo-router';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
@@ -198,7 +199,23 @@ export function ShortcutTile({ label, icon, tint = 0, columns = 4, onPress }: { 
 }
 
 /** Sampul buatan (gradasi + ikon) dipakai selama gambar asli belum tersedia dari API. */
-export function CoverArt({ color, icon = 'document-text', className = '', size, ratio }: { color: string; icon?: IconName; className?: string; size?: number; ratio?: number }) {
+export function CoverArt({
+  color,
+  icon = 'document-text',
+  className = '',
+  size,
+  ratio,
+  uri,
+}: {
+  color: string;
+  icon?: IconName;
+  className?: string;
+  /** Lebar sampul; tinggi mengikuti rasio 1:1,3 (potret). */
+  size?: number;
+  ratio?: number;
+  /** Gambar asli dari API; bila ada, menutupi sampul buatan (yang tetap jadi placeholder saat memuat). */
+  uri?: string;
+}) {
   return (
     <View
       className={`items-center justify-center overflow-hidden rounded-2xl ${className}`}
@@ -213,6 +230,17 @@ export function CoverArt({ color, icon = 'document-text', className = '', size, 
       <View className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white/15" />
       <View className="absolute -bottom-6 -left-4 h-20 w-20 rounded-full bg-black/10" />
       <Ionicons name={icon} size={size ? size * 0.4 : 28} color="rgba(255,255,255,0.95)" />
+      {uri ? (
+        <Image
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          contentPosition="top"
+          transition={200}
+          cachePolicy="disk"
+          recyclingKey={uri}
+        />
+      ) : null}
     </View>
   );
 }

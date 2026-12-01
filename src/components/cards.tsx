@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useLayout } from '@/hooks/useLayout';
 import { colors } from '@/theme';
-import type { Indikator, Infografis, Publikasi } from '@/types';
+import type { Brs, Indikator, Infografis, Publikasi } from '@/types';
 import { Card, CoverArt, asIcon, formatTanggal } from './ui';
 
 /** Kartu besar membulat (gaya UI 2): `dark` = biru tua, selain itu putih. */
@@ -76,23 +76,56 @@ export function IndicatorRow({ item }: { item: Indikator }) {
   );
 }
 
-export function PublicationRow({ item, compact }: { item: Publikasi; compact?: boolean }) {
+export function PublicationRow({ item }: { item: Publikasi }) {
   return (
-    <Card className={`${compact ? 'mx-5' : 'mx-5'} mb-3 flex-row items-center p-3`}>
-      <CoverArt color={item.warna} size={56} className="" />
-      <View className="ml-3.5 flex-1">
-        <Text className="font-bold text-[13.5px] leading-5 text-ink" numberOfLines={3}>
-          {item.judul}
-        </Text>
-        <View className="mt-1.5 flex-row items-center">
-          <Ionicons name="calendar-outline" size={13} color={colors.muted} />
-          <Text className="ml-1 font-medium text-[12px] text-muted">{formatTanggal(item.tanggalRilis)}</Text>
+    <Pressable
+      onPress={() => item.pdfUrl && Linking.openURL(item.pdfUrl)}
+      disabled={!item.pdfUrl}
+      className="active:opacity-80"
+      accessibilityRole="button"
+      accessibilityLabel={`Buka publikasi ${item.judul}`}
+    >
+      <Card className="mx-5 mb-3 flex-row items-center p-3">
+        <CoverArt color={item.warna} size={72} uri={item.sampulUrl} />
+        <View className="ml-3.5 flex-1">
+          <Text className="font-bold text-[13.5px] leading-5 text-ink" numberOfLines={3}>
+            {item.judul}
+          </Text>
+          <View className="mt-1.5 flex-row items-center">
+            <Ionicons name="calendar-outline" size={13} color={colors.muted} />
+            <Text className="ml-1 font-medium text-[12px] text-muted">{formatTanggal(item.tanggalRilis)}</Text>
+          </View>
         </View>
-      </View>
-      <View className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-primary-100">
-        <Ionicons name="download-outline" size={18} color={colors.primary700} />
-      </View>
-    </Card>
+        {item.pdfUrl ? (
+          <View className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-primary-100">
+            <Ionicons name="download-outline" size={18} color={colors.primary700} />
+          </View>
+        ) : null}
+      </Card>
+    </Pressable>
+  );
+}
+
+/** Kartu BRS seperti di web: thumbnail, tanggal, judul. Ketuk membuka PDF. */
+export function BrsCard({ item }: { item: Brs }) {
+  return (
+    <Pressable
+      onPress={() => item.pdfUrl && Linking.openURL(item.pdfUrl)}
+      disabled={!item.pdfUrl}
+      className="active:opacity-80"
+      accessibilityRole="button"
+      accessibilityLabel={`Buka BRS ${item.judul}`}
+    >
+      <Card className="mx-5 mb-3 flex-row p-3">
+        <CoverArt color={colors.orange} icon="megaphone" size={76} uri={item.thumbnailUrl} className="rounded-xl" />
+        <View className="ml-3.5 flex-1 justify-center">
+          <Text className="font-medium text-[12px] text-muted">{formatTanggal(item.tanggal)}</Text>
+          <Text className="mt-1 font-bold text-[13.5px] leading-5 text-ink" numberOfLines={4}>
+            {item.judul}
+          </Text>
+        </View>
+      </Card>
+    </Pressable>
   );
 }
 
@@ -100,7 +133,7 @@ export function InfografisCard({ item, fluid }: { item: Infografis; fluid?: bool
   const { cardWidth } = useLayout();
   return (
     <View className={fluid ? 'w-full' : 'mr-3.5'} style={fluid ? undefined : { width: cardWidth * 0.88 }}>
-      <CoverArt color={item.warna} icon="image" className="w-full rounded-[24px]" ratio={0.82} />
+      <CoverArt color={item.warna} icon="image" className="w-full rounded-[24px]" ratio={0.82} uri={item.gambarUrl} />
       <Text className="mt-2.5 font-bold text-[13px] leading-[18px] text-ink" numberOfLines={2}>
         {item.judul}
       </Text>
