@@ -7,9 +7,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { accentFor, colors } from '@/theme';
 import type { Brs, Indikator, Infografis, Publikasi } from '@/types';
 import { ImagePreview } from './ImagePreview';
-import { Card, CoverArt, IconBadge, asIcon, formatTanggal, type BadgeShape } from './ui';
-
-const SHAPES: BadgeShape[] = ['squircle', 'circle', 'rounded', 'pill'];
+import { Card, CoverArt, IconBadge, asIcon, formatTanggal } from './ui';
 
 // Warna latar kartu indikator di carousel Beranda (bergantian; semua cukup gelap untuk teks putih).
 const KARTU_WARNA = ['#1E73BE', '#E8801F', '#3E9B43', '#0E9F8F', '#7C5CBF'];
@@ -32,7 +30,7 @@ export function IndicatorCard({ item, index, width }: { item: Indikator; index?:
       >
         <View className='absolute -right-10 -top-10 h-40 w-40 rounded-full' style={{ backgroundColor: solid ? 'rgba(255,255,255,0.16)' : ac.bg }} />
         <View className='absolute -bottom-12 -left-8 h-28 w-28 rounded-full' style={{ backgroundColor: solid ? 'rgba(0,0,0,0.07)' : 'transparent' }} />
-        <IconBadge icon={asIcon(item.ikon, 'stats-chart')} accent={solid ? { fg: solid, bg: '#FFFFFF' } : ac} shape='circle' size={44} solid={!solid} />
+        <IconBadge icon={asIcon(item.ikon, 'stats-chart')} accent={solid ? { fg: solid, bg: '#FFFFFF' } : ac} solid={!solid} />
         <Text className={`mt-3 font-bold text-[14px] leading-5 ${solid ? 'text-white' : 'text-ink'}`} numberOfLines={2}>
           {item.judul}
         </Text>
@@ -61,7 +59,7 @@ export function IndicatorRow({ item }: { item: Indikator }) {
   return (
     <Card className="mx-5 mb-3 p-4">
       <Pressable onPress={() => router.push({ pathname: '/indikator/[id]', params: { id: item.id } })} className="flex-row items-center active:opacity-80">
-        <IconBadge icon={asIcon(item.ikon, 'stats-chart')} accent={accentFor(item.id)} shape={SHAPES[Math.abs(item.id.length) % SHAPES.length]} size={48} />
+        <IconBadge icon={asIcon(item.ikon, 'stats-chart')} accent={accentFor(item.id)} />
         <View className="ml-3.5 flex-1">
           <Text className="font-bold text-[14px] leading-5 text-ink" numberOfLines={2}>
             {item.judul}

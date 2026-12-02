@@ -2,7 +2,7 @@
 
 Perbarui file ini di akhir setiap sesi kerja, lalu commit dan push.
 
-**Terakhir diperbarui:** 2026-12-01 (laptop)
+**Terakhir diperbarui:** 2026-12-02 (laptop)
 
 ## Status
 Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supabase sudah di-deploy serta lolos uji (publikasi, indikator, SIMDASI = 200; domain lain dan path liar = 400; tanpa kunci anon = 401). Tinggal uji tiap tab di Expo Go dengan `EXPO_PUBLIC_DATA_SOURCE=api`. Default app tetap `mock`.
@@ -30,6 +30,15 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - **Palet baru** (`src/theme.ts` + `tailwind.config.js`, harus sinkron): biru BPS `#1E73BE`, oranye `#F28C28`, hijau `#4CAF50`, teal, ungu, kuning. `theme.accents`/`accent(i)`/`accentFor(seed)` untuk warna ikon. Header memakai `HeaderGradient` + lingkaran dekor oranye/hijau; chip aktif dan tombol utama oranye; gelembung tab bar berganti warna per tab.
 - `IconBadge` (ui.tsx): wadah ikon berwarna dengan bentuk circle/squircle/rounded/pill. Dipakai di Beranda, Lainnya, indikator, Tab Tabel (ikon tematik per subjek, `IKON_SUBJEK` di apiSource). `IndicatorCard` kini prop `index` (biru/oranye/hijau/teal/ungu).
 - **Pratinjau infografis:** `src/components/ImagePreview.tsx` (Modal, cubit/ketuk dua kali untuk zoom, tombol Buka asli). Ketuk kartu infografis di Beranda dan halaman Infografis.
+- Belum diuji di Expo Go.
+
+## Sesi 2026-12-02: konsultasi, Walistik, wadah ikon seragam
+- **Wadah ikon seragam:** `IconBadge` kini selalu squircle 44px (prop `shape` dan bentuk pill/circle/rounded dihapus); `ShortcutTile` radius tetap. Hanya warna yang bervariasi.
+- **Tombol WhatsApp Walistik melayang** (`src/components/WalistikFab.tsx`, dipasang di `app/(tabs)/_layout.tsx`, tampil di 5 tab, sembunyi saat keyboard muncul). Ikon dipotong dari logo Walistik (`assets/images/walistik-icon.png`; asli `walistik-logo.jpeg`).
+- **Konsultasi Statistik** (`app/konsultasi.tsx`, menu Lainnya + pintasan Beranda): konsultasi tatap muka terjadwal, metode Offline atau Zoom/Meet (tautan dikirim admin setelah konfirmasi), tanggal/jam usulan (Senin-Jumat, slot 08.30-14.30 WITA, asumsi, belum dikonfirmasi BPS), Nama, Profesi, Topik, No. HP, Email opsional; kirim -> WhatsApp admin dengan pesan terisi (`src/lib/whatsapp.ts`). Data tidak disimpan di server.
+- Nomor WhatsApp Walistik = admin: `EXPO_PUBLIC_WA_NUMBER` (default 6282211117403 di `src/config/env.ts`).
+- Jalankan `npx expo start` sekali agar tipe rute `/konsultasi` ter-generate (tsc sebelum itu mengeluh soal href).
+- **Ditunda (berikutnya): notifikasi** data baru / update APK. Catatan: push nyata tidak jalan di Expo Go (butuh development build + expo-notifications + token di Supabase); pembaruan APK bisa dicek via `expo-updates`.
 - Belum diuji di Expo Go.
 
 ## Langkah berikutnya

@@ -20,7 +20,7 @@ const SHORTCUTS: { label: string; icon: IconName; href: Href; tint: number }[] =
   { label: 'BRS', icon: 'megaphone', href: '/brs', tint: 1 },
   { label: 'Berita', icon: 'newspaper', href: '/berita', tint: 4 },
   { label: 'Jadwal Rilis', icon: 'calendar', href: '/jadwal-rilis', tint: 5 },
-  { label: 'Konsultasi', icon: 'chatbubbles', href: '/halaman/konsultasi', tint: 2 },
+  { label: 'Konsultasi', icon: 'chatbubbles', href: '/konsultasi', tint: 2 },
   { label: 'Syantik', icon: 'sparkles', href: '/halaman/syantik', tint: 1 },
 ];
 
@@ -125,7 +125,7 @@ export default function Beranda() {
         ? (tabel.data ?? []).slice(0, 3).map((k) => (
             <Pressable key={k.id} onPress={() => router.push('/tabel')} className="active:opacity-80">
               <Card className="mx-5 mb-3 flex-row items-center p-4">
-                <IconBadge icon={asIcon(k.ikon, 'grid')} accent={{ fg: k.warna, bg: `${k.warna}22` }} shape="squircle" />
+                <IconBadge icon={asIcon(k.ikon, 'grid')} accent={{ fg: k.warna, bg: `${k.warna}22` }} />
                 <View className="ml-3.5 flex-1">
                   <Text className="font-bold text-[14px] text-ink">{k.nama}</Text>
                   <Text className="font-medium text-[12px] text-muted">{k.subjek.length} subjek</Text>

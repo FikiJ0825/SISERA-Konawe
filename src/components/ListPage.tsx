@@ -30,7 +30,7 @@ export function ListPage({
         <StateView loading={loading} error={error} empty={!loading && !error && !entries?.length} onRetry={reload} />
         {(entries ?? []).map((e) => (
           <Card key={e.id} className="mx-5 mb-3 flex-row items-center p-4">
-            <IconBadge icon={icon} accent={accentIndex} shape="squircle" size={44} />
+            <IconBadge icon={icon} accent={accentIndex} />
             <View className="ml-3.5 flex-1">
               <Text className="font-bold text-[13.5px] leading-5 text-ink">{e.judul}</Text>
               {e.keterangan ? <Text className="mt-0.5 font-medium text-[12px] text-muted">{e.keterangan}</Text> : null}

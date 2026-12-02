@@ -13,6 +13,8 @@ export const env = {
   domainCode: process.env.EXPO_PUBLIC_BPS_DOMAIN_CODE ?? '',
   /** Kunci anon Supabase (publik by design) untuk memanggil Edge Function proxy. */
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  /** Nomor WhatsApp layanan BPS Konawe (Walistik dan admin konsultasi), format internasional tanpa + atau spasi. */
+  waNumber: (process.env.EXPO_PUBLIC_WA_NUMBER ?? '6282211117403').replace(/\D/g, ''),
   namaWilayah: 'Kab. Konawe',
   namaApp: 'SI LAIKA',
 };

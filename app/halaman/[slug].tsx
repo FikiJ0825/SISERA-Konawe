@@ -5,7 +5,6 @@ import { Card, Screen, ScreenHeader } from '@/components/ui';
 import { colors } from '@/theme';
 
 const HALAMAN: Record<string, { judul: string; isi: string }> = {
-  konsultasi: { judul: 'Konsultasi Statistik', isi: 'Layanan konsultasi data dan statistik dengan BPS Kabupaten Konawe. Bentuk layanan (mis. tautan WhatsApp) menyusul setelah dikonfirmasi.' },
   syantik: { judul: 'Syantik', isi: 'Tautan ke sistem Syantik BPS. Tujuan tautan menyusul setelah dikonfirmasi.' },
   ppid: { judul: 'PPID', isi: 'Informasi Pejabat Pengelola Informasi dan Dokumentasi BPS Kabupaten Konawe. Isi menyusul dari sumber resmi.' },
   survei: { judul: 'Survei Kepuasan Pelanggan', isi: 'Formulir survei kepuasan pelanggan layanan statistik. Isi menyusul.' },

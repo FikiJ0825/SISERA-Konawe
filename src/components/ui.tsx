@@ -102,29 +102,25 @@ export function HeaderDecor() {
 }
 
 /* ---------- Wadah ikon bervariasi ---------- */
-export type BadgeShape = 'circle' | 'squircle' | 'rounded' | 'pill';
+export const ICON_BADGE_SIZE = 44;
 
-/** Wadah ikon berwarna. Bentuk bergantian (lingkaran, squircle, kotak membulat, kapsul) supaya tampilan tidak seragam. */
+/** Wadah ikon berwarna: selalu squircle dan ukuran sama di semua layar (hanya warna yang bervariasi). */
 export function IconBadge({
   icon,
   accent: a = 0,
-  shape = 'squircle',
-  size = 44,
+  size = ICON_BADGE_SIZE,
   solid,
 }: {
   icon: IconName;
   accent?: number | { fg: string; bg: string };
-  shape?: BadgeShape;
   size?: number;
   /** true = latar penuh warna fg, ikon putih. */
   solid?: boolean;
 }) {
   const ac = typeof a === 'number' ? accent(a) : a;
-  const radius = shape === 'circle' ? size / 2 : shape === 'squircle' ? size * 0.38 : shape === 'rounded' ? size * 0.22 : size / 2;
-  const width = shape === 'pill' ? size * 1.3 : size;
   return (
     <View
-      style={{ width, height: size, borderRadius: radius, backgroundColor: solid ? ac.fg : ac.bg, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: size, height: size, borderRadius: size * 0.38, backgroundColor: solid ? ac.fg : ac.bg, alignItems: 'center', justifyContent: 'center' }}
     >
       <Ionicons name={icon} size={Math.round(size * 0.48)} color={solid ? '#FFFFFF' : ac.fg} />
     </View>
@@ -223,13 +219,13 @@ export function Card({ children, className = '', ...rest }: ViewProps & { classN
 }
 
 
-const TILE_RADIUS = [26, 34, 18, 30, 22, 38];
+const TILE_RADIUS = 28;
 
 export function ShortcutTile({ label, icon, tint = 0, columns = 4, onPress }: { label: string; icon: IconName; tint?: number; columns?: number; onPress?: () => void }) {
   const t = accent(tint);
   return (
     <Pressable onPress={onPress} className="items-center px-1.5 active:opacity-70" style={{ width: `${100 / columns}%` }} accessibilityRole="button" accessibilityLabel={label}>
-      <View className="w-full items-center justify-center" style={{ backgroundColor: t.bg, aspectRatio: 1.1, maxHeight: 76, borderRadius: TILE_RADIUS[tint % TILE_RADIUS.length] }}>
+      <View className="w-full items-center justify-center" style={{ backgroundColor: t.bg, aspectRatio: 1.1, maxHeight: 76, borderRadius: TILE_RADIUS }}>
         <Ionicons name={icon} size={27} color={t.fg} />
       </View>
       <Text className="mt-2 text-center font-semibold text-[11.5px] leading-[15px] text-ink" numberOfLines={2} maxFontSizeMultiplier={1.15}>

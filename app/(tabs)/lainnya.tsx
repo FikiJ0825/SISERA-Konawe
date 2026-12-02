@@ -2,32 +2,32 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { Card, IconBadge, Screen, ScreenHeader, type BadgeShape, type IconName } from '@/components/ui';
+import { Card, IconBadge, Screen, ScreenHeader, type IconName } from '@/components/ui';
 import { env } from '@/config/env';
 import { colors } from '@/theme';
 
 // accent = indeks aksen di theme.accents: 0 biru, 1 oranye, 2 hijau, 3 teal, 4 ungu, 5 kuning.
-type Item = { label: string; icon: IconName; href: Href; accent: number; shape: BadgeShape };
+type Item = { label: string; icon: IconName; href: Href; accent: number };
 
 const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: 'Konten',
     items: [
-      { label: 'Infografis', icon: 'pie-chart', href: '/infografis', accent: 3, shape: 'circle' },
-      { label: 'Berita Resmi Statistik (BRS)', icon: 'megaphone', href: '/brs', accent: 1, shape: 'squircle' },
-      { label: 'Berita', icon: 'newspaper', href: '/berita', accent: 4, shape: 'rounded' },
-      { label: 'Jadwal Rilis', icon: 'calendar', href: '/jadwal-rilis', accent: 5, shape: 'pill' },
+      { label: 'Infografis', icon: 'pie-chart', href: '/infografis', accent: 3 },
+      { label: 'Berita Resmi Statistik (BRS)', icon: 'megaphone', href: '/brs', accent: 1 },
+      { label: 'Berita', icon: 'newspaper', href: '/berita', accent: 4 },
+      { label: 'Jadwal Rilis', icon: 'calendar', href: '/jadwal-rilis', accent: 5 },
     ],
   },
   {
     title: 'Layanan',
     items: [
-      { label: 'Konsultasi Statistik', icon: 'chatbubbles', href: '/halaman/konsultasi', accent: 2, shape: 'squircle' },
-      { label: 'Syantik', icon: 'sparkles', href: '/halaman/syantik', accent: 1, shape: 'circle' },
-      { label: 'PPID', icon: 'shield-checkmark', href: '/halaman/ppid', accent: 0, shape: 'rounded' },
-      { label: 'Survei Kepuasan Pelanggan', icon: 'happy', href: '/halaman/survei', accent: 5, shape: 'squircle' },
-      { label: 'Standar dan Maklumat Pelayanan', icon: 'ribbon', href: '/halaman/standar-pelayanan', accent: 4, shape: 'circle' },
-      { label: 'Hasil Survei Kepuasan Masyarakat', icon: 'bar-chart', href: '/halaman/hasil-survei', accent: 3, shape: 'rounded' },
+      { label: 'Konsultasi Statistik', icon: 'chatbubbles', href: '/konsultasi', accent: 2 },
+      { label: 'Syantik', icon: 'sparkles', href: '/halaman/syantik', accent: 1 },
+      { label: 'PPID', icon: 'shield-checkmark', href: '/halaman/ppid', accent: 0 },
+      { label: 'Survei Kepuasan Pelanggan', icon: 'happy', href: '/halaman/survei', accent: 5 },
+      { label: 'Standar dan Maklumat Pelayanan', icon: 'ribbon', href: '/halaman/standar-pelayanan', accent: 4 },
+      { label: 'Hasil Survei Kepuasan Masyarakat', icon: 'bar-chart', href: '/halaman/hasil-survei', accent: 3 },
     ],
   },
 ];
@@ -42,7 +42,7 @@ export default function Lainnya() {
             <Card className="overflow-hidden">
               {g.items.map((it, i) => (
                 <Pressable key={it.label} onPress={() => router.push(it.href)} className={`flex-row items-center px-4 py-3.5 active:bg-surface ${i > 0 ? 'border-t border-line' : ''}`}>
-                  <IconBadge icon={it.icon} accent={it.accent} shape={it.shape} size={42} />
+                  <IconBadge icon={it.icon} accent={it.accent} />
                   <Text className="ml-3.5 flex-1 font-semibold text-[14px] text-ink">{it.label}</Text>
                   <Ionicons name="chevron-forward" size={18} color={colors.muted} />
                 </Pressable>
