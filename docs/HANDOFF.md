@@ -41,6 +41,22 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - **Notifikasi** (`src/hooks/useNotifikasi.tsx`, layar `app/notifikasi.tsx`, titik oranye di lonceng Beranda): pusat notifikasi di dalam app, tersimpan di AsyncStorage. Saat app dibuka/kembali aktif (jeda 30 menit) membandingkan publikasi, BRS, infografis terbaru dengan yang pernah dilihat (hanya sumber data api; pemakaian pertama jadi acuan tanpa notifikasi) dan memeriksa update OTA lewat expo-updates (hanya build rilis, bukan Expo Go) dengan tombol Perbarui sekarang. Belum ada push OS saat app tertutup: itu butuh development build + expo-notifications + token di Supabase. APK baru (bukan OTA) tidak terdeteksi expo-updates.
 - Belum diuji di Expo Go.
 
+## Sesi 2026-12-02 (lanjutan): persiapan keamanan & Play Store
+- Audit keamanan dilakukan. Kunci BPS dan `.env` aman (tidak di git, tidak di riwayat, tidak di bundle). Repo GitHub PUBLIC, jadi jangan commit secret.
+- **Package name Android:** `id.go.bps.konawekab.silaika` (`app.json`). Permanen setelah upload pertama ke Play Console.
+- **`android.allowBackup: false`** di `app.json`.
+- **Env build EAS:** blok `env` di profil `preview` dan `production` (`eas.json`). Isinya nilai publik (anon key, URL proxy, nomor WA), bukan `BPS_API_KEY`. Tanpa ini build cloud memakai data mock.
+- `urlOrUndef` (`src/services/apiSource.ts`) hanya menerima `https://`.
+- Owner EAS: `maf_logic` (`@maf_logic/sisera-konawe`), dikoreksi di `CLAUDE.md` dan `README.md`.
+- **Belum dikerjakan (tahap berikutnya):**
+  - Keystore belum ada; dibuat EAS saat build production pertama. Backup: `eas credentials` (Android, production), simpan di luar repo.
+  - Daftar Google Play Console dan aktifkan Play App Signing (dilakukan user).
+  - Privacy policy (perlu URL publik) dan form Data Safety.
+  - Rate limit proxy BPS (setelah ada traffic).
+  - Code signing expo-updates (setelah rilis pertama).
+  - Aktifkan secret scanning di GitHub (Settings → Code security).
+- Typecheck: error `/konsultasi` di `app/(tabs)/index.tsx` dan `lainnya.tsx` karena cache tipe rute belum ter-generate. Jalankan `npx expo start` sekali.
+
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)
 - Uji tiap tab dengan data asli di Expo Go (`npx expo start --clear`)

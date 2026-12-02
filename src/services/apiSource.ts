@@ -98,7 +98,7 @@ const teks = (html: unknown, max = 220) => {
 
 const tanggal = (v: unknown) => String(v ?? '').slice(0, 10);
 
-const urlOrUndef = (v: unknown) => (typeof v === 'string' && v.startsWith('http') ? v : undefined);
+const urlOrUndef = (v: unknown) => (typeof v === 'string' && v.startsWith('https://') ? v : undefined);
 
 // ---------- Konten ----------
 

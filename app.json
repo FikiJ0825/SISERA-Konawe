@@ -17,7 +17,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
-      "package": "com.fikij0825.silaika.test"
+      "package": "id.go.bps.konawekab.silaika",
+      "allowBackup": false
     },
     "web": {
       "bundler": "metro",

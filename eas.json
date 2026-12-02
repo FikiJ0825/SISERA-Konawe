@@ -9,11 +9,25 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_DATA_SOURCE": "api",
+        "EXPO_PUBLIC_API_BASE_URL": "https://bjzdkckitamzkbbavqsy.supabase.co/functions/v1/bps-proxy",
+        "EXPO_PUBLIC_BPS_DOMAIN_CODE": "7403",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqemRrY2tpdGFtemtiYmF2cXN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3NDc1ODgsImV4cCI6MjEwOTMyMzU4OH0.n5t0Dq5kbiNtuXYiG3M6XzWD_X7sS4-XUXaaO8ST6-U",
+        "EXPO_PUBLIC_WA_NUMBER": "6282211117403"
       }
     },
     "production": {
       "channel": "production",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_DATA_SOURCE": "api",
+        "EXPO_PUBLIC_API_BASE_URL": "https://bjzdkckitamzkbbavqsy.supabase.co/functions/v1/bps-proxy",
+        "EXPO_PUBLIC_BPS_DOMAIN_CODE": "7403",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqemRrY2tpdGFtemtiYmF2cXN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3NDc1ODgsImV4cCI6MjEwOTMyMzU4OH0.n5t0Dq5kbiNtuXYiG3M6XzWD_X7sS4-XUXaaO8ST6-U",
+        "EXPO_PUBLIC_WA_NUMBER": "6282211117403"
+      }
     }
   },
   "submit": {
