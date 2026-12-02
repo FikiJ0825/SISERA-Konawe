@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { BookmarkProvider } from '@/hooks/useBookmarks';
+import { NotifikasiProvider } from '@/hooks/useNotifikasi';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -35,14 +36,16 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: splashDone ? colors.surface : '#FFFFFF' }}>
       {ready && (
         <BookmarkProvider>
-          <StatusBar style="light" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.surface },
-              animation: 'slide_from_right',
-            }}
-          />
+          <NotifikasiProvider>
+            <StatusBar style="light" />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.surface },
+                animation: 'slide_from_right',
+              }}
+            />
+          </NotifikasiProvider>
         </BookmarkProvider>
       )}
       {!splashDone && <AnimatedSplash ready={ready} onFinish={() => setSplashDone(true)} />}

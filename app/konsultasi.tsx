@@ -11,7 +11,7 @@ type Metode = 'offline' | 'daring';
 const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const HARI_PENUH = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const JAM = ['08.30', '09.30', '10.30', '13.30', '14.30'];
+const JAM = ['08.30', '09.30', '10.30', '13.30', '14.30', '15.30'];
 
 /** Hari kerja (Senin-Jumat) mulai besok, 10 hari ke depan. */
 function hariKerja() {

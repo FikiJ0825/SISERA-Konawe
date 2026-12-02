@@ -38,7 +38,7 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - **Konsultasi Statistik** (`app/konsultasi.tsx`, menu Lainnya + pintasan Beranda): konsultasi tatap muka terjadwal, metode Offline atau Zoom/Meet (tautan dikirim admin setelah konfirmasi), tanggal/jam usulan (Senin-Jumat, slot 08.30-14.30 WITA, asumsi, belum dikonfirmasi BPS), Nama, Profesi, Topik, No. HP, Email opsional; kirim -> WhatsApp admin dengan pesan terisi (`src/lib/whatsapp.ts`). Data tidak disimpan di server.
 - Nomor WhatsApp Walistik = admin: `EXPO_PUBLIC_WA_NUMBER` (default 6282211117403 di `src/config/env.ts`).
 - Jalankan `npx expo start` sekali agar tipe rute `/konsultasi` ter-generate (tsc sebelum itu mengeluh soal href).
-- **Ditunda (berikutnya): notifikasi** data baru / update APK. Catatan: push nyata tidak jalan di Expo Go (butuh development build + expo-notifications + token di Supabase); pembaruan APK bisa dicek via `expo-updates`.
+- **Notifikasi** (`src/hooks/useNotifikasi.tsx`, layar `app/notifikasi.tsx`, titik oranye di lonceng Beranda): pusat notifikasi di dalam app, tersimpan di AsyncStorage. Saat app dibuka/kembali aktif (jeda 30 menit) membandingkan publikasi, BRS, infografis terbaru dengan yang pernah dilihat (hanya sumber data api; pemakaian pertama jadi acuan tanpa notifikasi) dan memeriksa update OTA lewat expo-updates (hanya build rilis, bukan Expo Go) dengan tombol Perbarui sekarang. Belum ada push OS saat app tertutup: itu butuh development build + expo-notifications + token di Supabase. APK baru (bukan OTA) tidak terdeteksi expo-updates.
 - Belum diuji di Expo Go.
 
 ## Langkah berikutnya

@@ -8,6 +8,7 @@ import { Card, Container, HeaderDecor, HeaderGradient, IconBadge, SearchBar, Sec
 import { env } from '@/config/env';
 import { useBrs, useInfografis, useIndikator, useKontak, usePublikasi, useTabelKategori } from '@/hooks/useData';
 import { useLayout } from '@/hooks/useLayout';
+import { useNotifikasi } from '@/hooks/useNotifikasi';
 import { colors } from '@/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatTanggal } from '@/components/ui';
@@ -35,6 +36,7 @@ export default function Beranda() {
   const brs = useBrs();
   const infografis = useInfografis();
   const kontak = useKontak();
+  const { belumDibaca } = useNotifikasi();
   const [tab, setTab] = useState<(typeof INFO_TABS)[number]>('Publikasi');
   const [refreshing, setRefreshing] = useState(false);
   const refresh = () => {
@@ -60,7 +62,7 @@ export default function Beranda() {
           </View>
           <Pressable onPress={() => router.push('/notifikasi')} hitSlop={8} className="h-11 w-11 items-center justify-center rounded-full bg-white/15" accessibilityLabel="Notifikasi">
             <Ionicons name="notifications-outline" size={22} color="#fff" />
-            <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-primary-700 bg-orange" />
+            {belumDibaca > 0 ? <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-primary-700 bg-orange" /> : null}
           </Pressable>
         </View>
 
