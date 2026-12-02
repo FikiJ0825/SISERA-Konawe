@@ -1,12 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { env } from '@/config/env';
+import {
+  aktifkanPengingat,
+  daftarkanPush,
+  hapusPush,
+  matikanPengingat,
+  pengingatTersedia,
+  pushTersedia,
+  ruteDariNotif,
+  siapkanNotifikasi,
+} from '@/lib/pushNotifikasi';
 import { dataSource } from '@/services';
 
 const KEY_ITEMS = 'silaika:notif-items';
 const KEY_SEEN = 'silaika:notif-seen';
+const KEY_PUSH = 'silaika:push-aktif';
+const KEY_PENGINGAT = 'silaika:pengingat-aktif';
 const MAKS_ITEM = 50;
 const JEDA_CEK_MS = 30 * 60 * 1000;
 
@@ -29,6 +43,13 @@ type Ctx = {
   tandaiDibaca: (id?: string) => void;
   hapusSemua: () => void;
   perbaruiAplikasi: () => Promise<void>;
+  /** Push data baru dari server (hanya build sendiri, bukan Expo Go). */
+  pushAktif: boolean;
+  /** Pengingat harian lokal. */
+  pengingatAktif: boolean;
+  /** Mengembalikan false bila izin notifikasi ditolak. Melempar error bila gagal jaringan. */
+  aturPush: (aktif: boolean) => Promise<boolean>;
+  aturPengingat: (aktif: boolean) => Promise<boolean>;
 };
 
 const NotifContext = createContext<Ctx>({
@@ -38,6 +59,10 @@ const NotifContext = createContext<Ctx>({
   tandaiDibaca: () => {},
   hapusSemua: () => {},
   perbaruiAplikasi: async () => {},
+  pushAktif: false,
+  pengingatAktif: false,
+  aturPush: async () => false,
+  aturPengingat: async () => false,
 });
 
 export function NotifikasiProvider({ children }: { children: ReactNode }) {
@@ -143,9 +168,86 @@ export function NotifikasiProvider({ children }: { children: ReactNode }) {
     await Updates.reloadAsync();
   }, []);
 
+  // ---------- Notifikasi OS: push data baru & pengingat harian ----------
+  const [pushAktif, setPushAktif] = useState(false);
+  const [pengingatAktif, setPengingatAktif] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    siapkanNotifikasi().catch(() => {});
+    // Pulihkan pilihan pengguna; daftarkan ulang token (bisa berubah) tanpa memunculkan dialog izin.
+    AsyncStorage.multiGet([KEY_PUSH, KEY_PENGINGAT])
+      .then(async ([[, push], [, pengingat]]) => {
+        if (push === '1' && pushTersedia) {
+          setPushAktif(true);
+          daftarkanPush(false).catch(() => {});
+        }
+        if (pengingat === '1' && pengingatTersedia) {
+          setPengingatAktif(true);
+          aktifkanPengingat(false).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    // Ketuk notifikasi: buka rute yang diizinkan.
+    const buka = (r: Notifications.NotificationResponse | null) => {
+      const rute = r && ruteDariNotif(r.notification.request.content.data);
+      if (rute) router.push(rute);
+    };
+    const sub = Notifications.addNotificationResponseReceivedListener(buka);
+    // App dibuka dari notifikasi saat tertutup: tunggu navigasi siap.
+    const t = setTimeout(() => {
+      Notifications.getLastNotificationResponseAsync()
+        .then((r) => {
+          buka(r);
+          return Notifications.clearLastNotificationResponseAsync();
+        })
+        .catch(() => {});
+    }, 800);
+    return () => {
+      sub.remove();
+      clearTimeout(t);
+    };
+  }, []);
+
+  const aturPush = useCallback(async (aktif: boolean) => {
+    if (aktif) {
+      const ok = await daftarkanPush(true);
+      if (!ok) return false;
+    } else {
+      await hapusPush().catch(() => {});
+    }
+    setPushAktif(aktif);
+    await AsyncStorage.setItem(KEY_PUSH, aktif ? '1' : '0');
+    return true;
+  }, []);
+
+  const aturPengingat = useCallback(async (aktif: boolean) => {
+    if (aktif) {
+      const ok = await aktifkanPengingat(true);
+      if (!ok) return false;
+    } else {
+      await matikanPengingat();
+    }
+    setPengingatAktif(aktif);
+    await AsyncStorage.setItem(KEY_PENGINGAT, aktif ? '1' : '0');
+    return true;
+  }, []);
+
   const value = useMemo<Ctx>(
-    () => ({ items, belumDibaca: items.filter((n) => !n.dibaca).length, updateTersedia, tandaiDibaca, hapusSemua, perbaruiAplikasi }),
-    [items, updateTersedia, tandaiDibaca, hapusSemua, perbaruiAplikasi],
+    () => ({
+      items,
+      belumDibaca: items.filter((n) => !n.dibaca).length,
+      updateTersedia,
+      tandaiDibaca,
+      hapusSemua,
+      perbaruiAplikasi,
+      pushAktif,
+      pengingatAktif,
+      aturPush,
+      aturPengingat,
+    }),
+    [items, updateTersedia, tandaiDibaca, hapusSemua, perbaruiAplikasi, pushAktif, pengingatAktif, aturPush, aturPengingat],
   );
   return <NotifContext.Provider value={value}>{children}</NotifContext.Provider>;
 }

@@ -57,6 +57,18 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
   - Aktifkan secret scanning di GitHub (Settings → Code security).
 - Typecheck: error `/konsultasi` di `app/(tabs)/index.tsx` dan `lainnya.tsx` karena cache tipe rute belum ter-generate. Jalankan `npx expo start` sekali.
 
+## Sesi 2026-12-02 (lanjutan): notifikasi OS
+- Rencana Play Store ditunda menunggu konfirmasi bagian keuangan (PKK) BPS Konawe. Sementara build **preview** (APK) saja.
+- **Notifikasi OS** (`expo-notifications`): saklar di layar Notifikasi (opt-in).
+  - **Pengingat harian** lokal pukul 09.00 (jalan juga di Expo Go/iOS).
+  - **Push data baru**: Edge Function `supabase/functions/notify-new-data` (tiap 3 jam via pg_cron) cek publikasi/BRS/infografis, kirim lewat Expo Push. Hanya APK/build sendiri, tidak di Expo Go; iOS butuh Apple Developer Program.
+  - Nada khas `assets/sounds/silaika_notif.wav` (disintesis). Nada Android terikat channel `data-baru`/`pengingat`; ganti nada = ganti id channel.
+  - Ketuk notifikasi membuka `/publikasi`, `/brs`, `/infografis`, atau `/notifikasi` (rute di-whitelist).
+- `app.config.js`: `google-services.json` opsional (EAS file env `GOOGLE_SERVICES_JSON`); tanpa itu build tetap jalan, hanya push mati.
+- `eas.json`: profil kini menyebut `environment` (preview/production) secara eksplisit.
+- `app.json` `android.blockedPermissions`: buang izin bawaan template Expo yang tidak dipakai (baca/tulis storage, SYSTEM_ALERT_WINDOW). Izin akhir: INTERNET, VIBRATE (+ POST_NOTIFICATIONS dari expo-notifications). Dicek lewat `expo prebuild`.
+- **Belum dikerjakan (oleh user, lihat `docs/notifikasi-push.md`):** proyek Firebase + `google-services.json`, kunci FCM V1 ke EAS, `npx supabase db push`, secret `NOTIFY_CRON_SECRET`, deploy `notify-new-data`, aktifkan pg_cron/pg_net + jadwal. Function belum diuji live (Deno tidak terpasang di laptop; hanya cek sintaks).
+
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)
 - Uji tiap tab dengan data asli di Expo Go (`npx expo start --clear`)

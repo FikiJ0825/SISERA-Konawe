@@ -13,6 +13,12 @@ export const env = {
   domainCode: process.env.EXPO_PUBLIC_BPS_DOMAIN_CODE ?? '',
   /** Kunci anon Supabase (publik by design) untuk memanggil Edge Function proxy. */
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  /** URL project Supabase. Bila kosong, diambil dari URL proxy (https://<ref>.supabase.co/functions/v1/...). */
+  supabaseUrl: (
+    process.env.EXPO_PUBLIC_SUPABASE_URL ||
+    (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').match(/^https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0] ||
+    ''
+  ).replace(/\/$/, ''),
   /** Nomor WhatsApp layanan BPS Konawe (Walistik dan admin konsultasi), format internasional tanpa + atau spasi. */
   waNumber: (process.env.EXPO_PUBLIC_WA_NUMBER ?? '6282211117403').replace(/\D/g, ''),
   namaWilayah: 'Kab. Konawe',

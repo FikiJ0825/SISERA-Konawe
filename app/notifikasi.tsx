@@ -1,7 +1,10 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 import { Card, IconBadge, Screen, ScreenHeader, type IconName } from '@/components/ui';
 import { useNotifikasi, type Notif } from '@/hooks/useNotifikasi';
+import { JAM_PENGINGAT, isExpoGo, pengingatTersedia, pushTersedia } from '@/lib/pushNotifikasi';
+import { colors } from '@/theme';
 
 const IKON: Record<Notif['jenis'], { icon: IconName; accent: number }> = {
   data: { icon: 'document-text', accent: 0 },
@@ -19,6 +22,95 @@ function waktuRelatif(ms: number) {
   return h < 30 ? `${h} hari lalu` : new Date(ms).toLocaleDateString('id-ID');
 }
 
+function BarisSaklar({
+  icon,
+  accent,
+  judul,
+  ket,
+  nilai,
+  nonaktif,
+  onUbah,
+}: {
+  icon: IconName;
+  accent: number;
+  judul: string;
+  ket: string;
+  nilai: boolean;
+  nonaktif?: boolean;
+  onUbah: (v: boolean) => void;
+}) {
+  return (
+    <View className="flex-row items-center py-2">
+      <IconBadge icon={icon} accent={accent} />
+      <View className="ml-3.5 mr-2 flex-1">
+        <Text className={`font-bold text-[13.5px] leading-5 ${nonaktif ? 'text-muted' : 'text-ink'}`}>{judul}</Text>
+        <Text className="mt-0.5 font-medium text-[12px] leading-[17px] text-muted">{ket}</Text>
+      </View>
+      <Switch
+        value={nilai}
+        disabled={nonaktif}
+        onValueChange={onUbah}
+        trackColor={{ false: colors.line, true: colors.primary600 }}
+        thumbColor="#FFFFFF"
+        accessibilityLabel={judul}
+      />
+    </View>
+  );
+}
+
+function PengaturanNotifikasi() {
+  const { pushAktif, pengingatAktif, aturPush, aturPengingat } = useNotifikasi();
+  const [sibuk, setSibuk] = useState(false);
+
+  const ubah = async (fn: (v: boolean) => Promise<boolean>, v: boolean) => {
+    setSibuk(true);
+    try {
+      const ok = await fn(v);
+      if (!ok) {
+        Alert.alert('Izin notifikasi ditolak', 'Aktifkan izin notifikasi SI LAIKA di Pengaturan perangkat.', [
+          { text: 'Nanti', style: 'cancel' },
+          { text: 'Buka Pengaturan', onPress: () => Linking.openSettings() },
+        ]);
+      }
+    } catch {
+      Alert.alert('Gagal mengatur notifikasi', 'Periksa koneksi internet lalu coba lagi.');
+    } finally {
+      setSibuk(false);
+    }
+  };
+
+  const jam = `${String(JAM_PENGINGAT.jam).padStart(2, '0')}.${String(JAM_PENGINGAT.menit).padStart(2, '0')}`;
+  return (
+    <Card className="mx-5 mb-5 px-4 py-2">
+      <BarisSaklar
+        icon="notifications"
+        accent={0}
+        judul="Data baru BPS"
+        ket={
+          pushTersedia
+            ? 'Kabar saat ada publikasi, BRS, atau infografis baru, walau aplikasi ditutup.'
+            : isExpoGo
+              ? 'Hanya tersedia di aplikasi hasil build (APK), tidak di Expo Go.'
+              : 'Tidak tersedia di perangkat ini.'
+        }
+        nilai={pushAktif}
+        nonaktif={!pushTersedia || sibuk}
+        onUbah={(v) => ubah(aturPush, v)}
+      />
+      <View className="h-px bg-line" />
+      <BarisSaklar
+        icon="alarm"
+        accent={1}
+        judul="Pengingat harian"
+        ket={pengingatTersedia ? `Setiap hari pukul ${jam} untuk melihat data terbaru.` : 'Tidak tersedia di perangkat ini.'}
+        nilai={pengingatAktif}
+        nonaktif={!pengingatTersedia || sibuk}
+        onUbah={(v) => ubah(aturPengingat, v)}
+      />
+    </Card>
+  );
+}
+
 export default function Notifikasi() {
   const { items, belumDibaca, tandaiDibaca, hapusSemua, perbaruiAplikasi } = useNotifikasi();
 
@@ -28,6 +120,7 @@ export default function Notifikasi() {
   return (
     <Screen header={<ScreenHeader title="Notifikasi" subtitle={belumDibaca ? `${belumDibaca} belum dibaca` : 'Semua sudah dibaca'} onBack />}>
       <View className="pt-5">
+        <PengaturanNotifikasi />
         {items.length > 0 ? (
           <View className="mx-5 mb-3 flex-row justify-end" style={{ gap: 16 }}>
             {belumDibaca > 0 ? (
