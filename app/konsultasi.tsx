@@ -1,34 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
-import { Chip, Field } from '@/components/form';
+import { Field } from '@/components/form';
+import { DatePicker, formatTanggal, TimePicker } from '@/components/pickers';
 import { Card, IconBadge, Screen, ScreenHeader } from '@/components/ui';
 import { bukaWhatsApp } from '@/lib/whatsapp';
 import { colors } from '@/theme';
 
 type Metode = 'offline' | 'daring';
 
-const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const HARI_PENUH = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const JAM = ['08.30', '09.30', '10.30', '13.30', '14.30', '15.30'];
-
-/** Hari kerja (Senin-Jumat) mulai besok, 10 hari ke depan. */
-function hariKerja() {
-  const out: { key: string; label: string; penuh: string }[] = [];
-  const d = new Date();
-  while (out.length < 10) {
-    d.setDate(d.getDate() + 1);
-    const w = d.getDay();
-    if (w === 0 || w === 6) continue;
-    out.push({
-      key: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`,
-      label: `${HARI[w]}, ${d.getDate()} ${BULAN[d.getMonth()]}`,
-      penuh: `${HARI_PENUH[w]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`,
-    });
-  }
-  return out;
-}
 
 const METODE: { id: Metode; judul: string; ket: string; ikon: 'business' | 'videocam' }[] = [
   { id: 'offline', judul: 'Offline', ket: 'Datang ke kantor BPS Kabupaten Konawe', ikon: 'business' },
@@ -36,10 +17,10 @@ const METODE: { id: Metode; judul: string; ket: string; ikon: 'business' | 'vide
 ];
 
 export default function Konsultasi() {
-  const hari = useMemo(hariKerja, []);
   const [metode, setMetode] = useState<Metode>('offline');
-  const [tanggal, setTanggal] = useState<string>();
+  const [tanggal, setTanggal] = useState<Date>();
   const [jam, setJam] = useState<string>();
+  const [buka, setBuka] = useState<'tanggal' | 'jam'>();
   const [nama, setNama] = useState('');
   const [profesi, setProfesi] = useState('');
   const [topik, setTopik] = useState('');
@@ -62,12 +43,11 @@ export default function Konsultasi() {
       Alert.alert('Data belum lengkap', 'Periksa kembali isian yang ditandai.');
       return;
     }
-    const tgl = hari.find((h) => h.key === tanggal)?.penuh ?? '';
     const pesan = [
       'Halo Admin BPS Kabupaten Konawe, saya ingin mengajukan konsultasi statistik tatap muka.',
       '',
       `Metode: ${metode === 'offline' ? 'Offline (datang ke kantor)' : 'Daring (Zoom/Meet)'}`,
-      `Jadwal usulan: ${tgl}, pukul ${jam} WITA`,
+      `Jadwal usulan: ${formatTanggal(tanggal!)}, pukul ${jam} WITA`,
       `Nama: ${nama.trim()}`,
       `Profesi/Instansi: ${profesi.trim()}`,
       `Topik konsultasi: ${topik.trim()}`,
@@ -108,23 +88,31 @@ export default function Konsultasi() {
         </View>
 
         <Card className="mt-6 p-5">
-          <Text className="mb-2 font-bold text-[13px] text-ink">Tanggal usulan <Text className="text-orange">*</Text></Text>
-          <View className="flex-row flex-wrap">
-            {hari.map((h) => (
-              <Chip key={h.key} label={h.label} selected={tanggal === h.key} onPress={() => setTanggal(h.key)} />
-            ))}
-          </View>
-          {err.tanggal ? <Text className="mb-2 font-medium text-[12px] text-orange">{err.tanggal}</Text> : null}
+          <DatePicker
+            value={tanggal}
+            error={err.tanggal}
+            open={buka === 'tanggal'}
+            onToggle={() => setBuka(buka === 'tanggal' ? undefined : 'tanggal')}
+            onChange={(d) => {
+              setTanggal(d);
+              setErr(({ tanggal: _, ...sisa }) => sisa);
+              setBuka(jam ? undefined : 'jam');
+            }}
+          />
+          <TimePicker
+            options={JAM}
+            value={jam}
+            error={err.jam}
+            open={buka === 'jam'}
+            onToggle={() => setBuka(buka === 'jam' ? undefined : 'jam')}
+            onChange={(j) => {
+              setJam(j);
+              setErr(({ jam: _, ...sisa }) => sisa);
+              setBuka(undefined);
+            }}
+          />
 
-          <Text className="mb-2 mt-2 font-bold text-[13px] text-ink">Jam (WITA) <Text className="text-orange">*</Text></Text>
-          <View className="flex-row flex-wrap">
-            {JAM.map((j) => (
-              <Chip key={j} label={j} selected={jam === j} onPress={() => setJam(j)} />
-            ))}
-          </View>
-          {err.jam ? <Text className="mb-2 font-medium text-[12px] text-orange">{err.jam}</Text> : null}
-
-          <View className="mt-4">
+          <View>
             <Field label="Nama" required value={nama} onChangeText={setNama} error={err.nama} placeholder="Nama lengkap" autoCapitalize="words" />
             <Field label="Profesi / Instansi" required value={profesi} onChangeText={setProfesi} error={err.profesi} placeholder="Mis. Mahasiswa, Dinas Pertanian" autoCapitalize="words" />
             <Field label="Topik konsultasi" required value={topik} onChangeText={setTopik} error={err.topik} placeholder="Data atau hal yang ingin dikonsultasikan" multiline />

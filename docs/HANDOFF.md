@@ -2,7 +2,7 @@
 
 Perbarui file ini di akhir setiap sesi kerja, lalu commit dan push.
 
-**Terakhir diperbarui:** 2026-12-02 (laptop)
+**Terakhir diperbarui:** 2026-12-14 (laptop)
 
 ## Status
 Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supabase sudah di-deploy serta lolos uji (publikasi, indikator, SIMDASI = 200; domain lain dan path liar = 400; tanpa kunci anon = 401). Tinggal uji tiap tab di Expo Go dengan `EXPO_PUBLIC_DATA_SOURCE=api`. Default app tetap `mock`.
@@ -68,6 +68,11 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - `eas.json`: profil kini menyebut `environment` (preview/production) secara eksplisit.
 - `app.json` `android.blockedPermissions`: buang izin bawaan template Expo yang tidak dipakai (baca/tulis storage, SYSTEM_ALERT_WINDOW). Izin akhir: INTERNET, VIBRATE (+ POST_NOTIFICATIONS dari expo-notifications). Dicek lewat `expo prebuild`.
 - **Belum dikerjakan (oleh user, lihat `docs/notifikasi-push.md`):** proyek Firebase + `google-services.json`, kunci FCM V1 ke EAS, `npx supabase db push`, secret `NOTIFY_CRON_SECRET`, deploy `notify-new-data`, aktifkan pg_cron/pg_net + jadwal. Function belum diuji live (Deno tidak terpasang di laptop; hanya cek sintaks).
+
+## Sesi 2026-12-14: dropdown jadwal Konsultasi
+- Chip tanggal/jam diganti dropdown (`src/components/pickers.tsx`): `DatePicker` (kalender, mulai besok sampai 12 bulan ke depan, Sabtu/Minggu nonaktif) dan `TimePicker` (kelompok Pagi/Siang). Slot jam tetap 08.30, 09.30, 10.30, 13.30, 14.30, 15.30 WITA. `Chip` dihapus karena tidak terpakai.
+- Libur nasional/cuti bersama (tanggal merah) belum dinonaktifkan; admin menolak lewat konfirmasi WhatsApp.
+- Diuji di web (viewport 375px) dan `tsc`; belum di Expo Go/APK.
 
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)

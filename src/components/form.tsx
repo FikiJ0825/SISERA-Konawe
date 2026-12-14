@@ -1,4 +1,4 @@
-import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Text, TextInput, View, type TextInputProps } from 'react-native';
 import { colors } from '@/theme';
 
 /** Kolom isian berlabel dengan pesan galat. */
@@ -26,18 +26,5 @@ export function Field({
       />
       {error ? <Text className="mt-1 font-medium text-[12px] text-orange">{error}</Text> : null}
     </View>
-  );
-}
-
-/** Tombol pilihan (chip). Latar lewat View statis agar NativeWind menerapkannya. */
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} className="mb-2 mr-2 active:opacity-80">
-      <View className="rounded-full px-3.5 py-2" style={{ backgroundColor: selected ? colors.primary700 : colors.surface, borderWidth: 1, borderColor: selected ? colors.primary700 : colors.line }}>
-        <Text className="font-semibold text-[12.5px]" style={{ color: selected ? '#FFFFFF' : colors.ink }}>
-          {label}
-        </Text>
-      </View>
-    </Pressable>
   );
 }
