@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { namaLibur, TAHUN_TERSEDIA } from '@/data/hariLibur';
 import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -11,10 +12,13 @@ const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', '
 const KOLOM = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 /** Batas bulan ke depan yang bisa dipilih. */
 const MAKS_BULAN = 12;
+const MERAH = '#D9483B';
+const MERAH_LEMBUT = '#FCE9E7';
 
 export const formatTanggal = (d: Date) => `${HARI_PENUH[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 
-const libur = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+const akhirPekan = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+const libur = (d: Date) => akhirPekan(d) || !!namaLibur(d);
 
 /** Hari kerja pertama yang bisa diajukan (paling cepat besok). */
 function hariPertama() {
@@ -74,7 +78,7 @@ function TombolBulan({ icon, label, disabled, onPress }: { icon: IconName; label
   );
 }
 
-/** Dropdown berisi kalender. Hanya hari kerja mulai besok yang bisa dipilih. */
+/** Dropdown berisi kalender. Hanya hari kerja (bukan tanggal merah) mulai besok yang bisa dipilih. */
 export function DatePicker({
   value,
   onChange,
@@ -98,6 +102,8 @@ export function DatePicker({
     ...Array<null>(kosong).fill(null),
     ...Array.from({ length: jumlah }, (_, i) => new Date(awal.getFullYear(), awal.getMonth(), i + 1)),
   ];
+  // Akhir pekan sudah jelas libur, jadi keterangan hanya untuk tanggal merah di hari kerja.
+  const tanggalMerah = sel.filter((d): d is Date => !!d && !!namaLibur(d) && !akhirPekan(d));
 
   return (
     <Dropdown label="Tanggal usulan" icon="calendar" placeholder="Pilih tanggal" value={value && formatTanggal(value)} error={error} open={open} onToggle={onToggle}>
@@ -123,6 +129,7 @@ export function DatePicker({
             if (!d) return <View key={`kosong-${i}`} style={{ width: `${100 / 7}%` }} />;
             const off = libur(d) || d < min;
             const on = value?.getTime() === d.getTime();
+            const merah = namaLibur(d);
             return (
               <View key={d.getDate()} style={{ width: `${100 / 7}%` }}>
                 <Pressable
@@ -130,13 +137,13 @@ export function DatePicker({
                   disabled={off}
                   className="items-center py-0.5 active:opacity-70"
                   accessibilityRole="button"
-                  accessibilityLabel={formatTanggal(d)}
+                  accessibilityLabel={merah ? `${formatTanggal(d)}, libur ${merah}` : formatTanggal(d)}
                   accessibilityState={{ selected: on, disabled: off }}
                 >
-                  <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: on ? colors.primary700 : off ? 'transparent' : colors.primary50 }}>
+                  <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: on ? colors.primary700 : merah ? MERAH_LEMBUT : off ? 'transparent' : colors.primary50 }}>
                     <Text
-                      className={off ? 'font-medium text-[13px]' : 'font-bold text-[13px]'}
-                      style={{ color: on ? '#FFFFFF' : libur(d) ? colors.orange : off ? colors.muted : colors.ink, opacity: off ? 0.45 : 1 }}
+                      className={off && !merah ? 'font-medium text-[13px]' : 'font-bold text-[13px]'}
+                      style={{ color: on ? '#FFFFFF' : merah ? MERAH : akhirPekan(d) ? colors.orange : off ? colors.muted : colors.ink, opacity: off && !merah ? 0.45 : 1 }}
                       maxFontSizeMultiplier={1.1}
                     >
                       {d.getDate()}
@@ -148,9 +155,26 @@ export function DatePicker({
           })}
         </View>
 
+        {tanggalMerah.length ? (
+          <View className="mt-2 rounded-xl px-3 py-2" style={{ backgroundColor: MERAH_LEMBUT }}>
+            {tanggalMerah.map((d) => (
+              <View key={d.getDate()} className="flex-row py-0.5">
+                <Text className="w-6 font-extrabold text-[11.5px]" style={{ color: MERAH }} maxFontSizeMultiplier={1.2}>
+                  {d.getDate()}
+                </Text>
+                <Text className="flex-1 font-medium text-[11.5px] text-ink" maxFontSizeMultiplier={1.2}>
+                  {namaLibur(d)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
         <View className="mt-2 flex-row items-center justify-center">
           <Ionicons name="information-circle" size={14} color={colors.muted} />
-          <Text className="ml-1 font-medium text-[11.5px] text-muted">Senin–Jumat saja. Sabtu dan Minggu libur.</Text>
+          <Text className="ml-1 shrink font-medium text-[11.5px] text-muted">
+            {TAHUN_TERSEDIA.has(awal.getFullYear()) ? 'Sabtu, Minggu, dan tanggal merah libur.' : `Tanggal merah ${awal.getFullYear()} belum tersedia.`}
+          </Text>
         </View>
       </View>
     </Dropdown>

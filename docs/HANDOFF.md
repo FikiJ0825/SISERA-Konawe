@@ -71,7 +71,7 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 
 ## Sesi 2026-12-14: dropdown jadwal Konsultasi
 - Chip tanggal/jam diganti dropdown (`src/components/pickers.tsx`): `DatePicker` (kalender, mulai besok sampai 12 bulan ke depan, Sabtu/Minggu nonaktif) dan `TimePicker` (kelompok Pagi/Siang). Slot jam tetap 08.30, 09.30, 10.30, 13.30, 14.30, 15.30 WITA. `Chip` dihapus karena tidak terpakai.
-- Libur nasional/cuti bersama (tanggal merah) belum dinonaktifkan; admin menolak lewat konfirmasi WhatsApp.
+- Libur nasional dan cuti bersama (SKB 3 Menteri) juga nonaktif: `src/data/hariLibur.ts` berisi Natal 2026 dan seluruh 2027. **Tambahkan 2028 saat SKB terbit** (sekitar September 2027); perubahan data ini bisa dikirim lewat EAS Update.
 - Diuji di web (viewport 375px) dan `tsc`; belum di Expo Go/APK.
 
 ## Langkah berikutnya
