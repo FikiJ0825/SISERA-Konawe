@@ -2,7 +2,7 @@
 
 Perbarui file ini di akhir setiap sesi kerja, lalu commit dan push.
 
-**Terakhir diperbarui:** 2026-12-14 (laptop)
+**Terakhir diperbarui:** 2026-12-18 (laptop)
 
 ## Status
 Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supabase sudah di-deploy serta lolos uji (publikasi, indikator, SIMDASI = 200; domain lain dan path liar = 400; tanpa kunci anon = 401). Tinggal uji tiap tab di Expo Go dengan `EXPO_PUBLIC_DATA_SOURCE=api`. Default app tetap `mock`.
@@ -74,12 +74,21 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - Libur nasional dan cuti bersama (SKB 3 Menteri) juga nonaktif: `src/data/hariLibur.ts` berisi Natal 2026 dan seluruh 2027. **Tambahkan 2028 saat SKB terbit** (sekitar September 2027); perubahan data ini bisa dikirim lewat EAS Update.
 - Diuji di web (viewport 375px) dan `tsc`; belum di Expo Go/APK.
 
+## Sesi 2026-12-18: data terbaru (tabel dinamis, jadwal rilis)
+- **Temuan:** tabel statis (`statictable`, 280 tabel) BPS Konawe memang berhenti di 2018-2019 (20 tabel 2024), bukan bug app. Publikasi, BRS, berita, infografis, indikator sudah menampilkan data terbaru (2026-12-01 s.d. 2026-12-04).
+- **Kategori baru "Data Terbaru (Tabel Dinamis)"** di tab Tabel (paling atas): variabel data dinamis (`model/var`, 137 variabel, 20 subjek) disusun jadi tabel di `getTabelDinamisDetail` (`apiSource.ts`): baris = wilayah/kategori, kolom = tahun (maks 12 periode) dikelompokkan per variabel turunan; kolom kosong dibuang. Id subjek `d<sub_id>`, id tabel `d<var_id>`. Data sampai 2025/2026 (PDRB triwulanan, inflasi, IPM, kependudukan, dll.). Tabel statis kini diberi label rentang tahun.
+- `src/data/tahunVariabel.ts`: cuplikan tahun terakhir tiap variabel (0 = kosong, disembunyikan). Regenerasi bila perlu (cek `model/th` per variabel); variabel baru yang belum tercatat tetap tampil.
+- **Jadwal Rilis** kini dari model `schedule` (kegiatan rilis BRS di kantor), bukan mock. Endpoint hanya mengembalikan 10 terbaru (halaman lain mengulang).
+- Berita memuat 3 halaman (30 berita). `request()` kini mengenali `status: "Error"` (huruf besar) dan `RATE_LIMITED` dari BPS, dan membatasi 6 permintaan serempak.
+- **Proxy** (`supabase/functions/bps-proxy`): whitelist `schedule`, cache memori 10 menit (key BPS dipakai bersama dan kena batas laju). **WAJIB redeploy:** `npx supabase functions deploy bps-proxy` (tanpa itu Jadwal Rilis menampilkan galat "Path tidak diizinkan").
+- Diuji di web lewat proxy lokal tiruan; belum di Expo Go/APK.
+
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)
 - Uji tiap tab dengan data asli di Expo Go (`npx expo start --clear`)
 - Redeploy proxy bila whitelist berubah: `npx supabase functions deploy bps-proxy`
 - Tidak ada di WebAPI Konawe: TPT (diganti TPAK per jenis kelamin, var 235) dan NTP (hanya tingkat provinsi) — disembunyikan. Tren penduduk tahun lama berpresisi ribuan (SIMDASI mencatat dalam ribu jiwa).
-- Jadwal rilis dan kontak masih dari mock (tidak ada di WebAPI)
+- Kontak masih dari mock (tidak ada di WebAPI); jadwal rilis kini dari WebAPI
 - Batas WebAPI: parameter `th` maksimal 3 tahun per permintaan; endpoint `indicators` tidak mendukung kabupaten
 - Inflasi di app = month-to-month (var 196); inflasi y-on-y ada di judul BRS
 

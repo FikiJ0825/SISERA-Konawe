@@ -4,6 +4,7 @@ import type {
   Brs,
   Indikator,
   Infografis,
+  JadwalRilis,
   Publikasi,
   TabelDetail,
   TabelItem,
@@ -11,13 +12,14 @@ import type {
   TrenPoint,
 } from '@/types';
 import type { DataSource } from './dataSource';
+import { TAHUN_TERAKHIR_VARIABEL } from '@/data/tahunVariabel';
 import { mockSource } from './mockSource';
 import { parseTabelBps } from './tabelParser';
 
 /**
  * Sumber data WebAPI BPS Kab. Konawe, lewat proxy Supabase Edge Function (supabase/functions/bps-proxy).
  * API key BPS hanya ada di proxy. App mengirim path WebAPI lewat parameter `p`.
- * Jadwal rilis dan kontak tidak tersedia di WebAPI, jadi diambil dari mockSource.
+ * Kontak tidak tersedia di WebAPI, jadi diambil dari mockSource.
  */
 
 export class ApiNotConfiguredError extends Error {
@@ -33,7 +35,24 @@ export class ApiNotConfiguredError extends Error {
 
 type Raw = Record<string, any>;
 
-async function request(path: string, params: Record<string, string | number> = {}): Promise<Raw> {
+// Batasi permintaan serempak: daftar tabel dan variabel butuh puluhan halaman, dan BPS membatasi laju per key.
+const MAKS_SEREMPAK = 6;
+let berjalan = 0;
+const antre: (() => void)[] = [];
+async function giliran<T>(kerja: () => Promise<T>): Promise<T> {
+  if (berjalan >= MAKS_SEREMPAK) await new Promise<void>((lanjut) => antre.push(lanjut));
+  berjalan += 1;
+  try {
+    return await kerja();
+  } finally {
+    berjalan -= 1;
+    antre.shift()?.();
+  }
+}
+
+const request = (path: string, params: Record<string, string | number> = {}) => giliran(() => ambil(path, params));
+
+async function ambil(path: string, params: Record<string, string | number>): Promise<Raw> {
   if (!env.apiBaseUrl) throw new ApiNotConfiguredError();
   const query = new URLSearchParams({ p: path });
   for (const [k, v] of Object.entries(params)) query.set(k, String(v));
@@ -43,7 +62,9 @@ async function request(path: string, params: Record<string, string | number> = {
       : undefined,
   });
   const json = (await res.json().catch(() => ({}))) as Raw;
-  if (!res.ok || json.status === 'error') {
+  // BPS menulis status "Error" (huruf besar E) dan kode RATE_LIMITED bila key terkena batas laju.
+  if (json.code === 'RATE_LIMITED') throw new Error('Server data BPS sedang sibuk. Coba lagi sebentar lagi.');
+  if (!res.ok || String(json.status).toLowerCase() === 'error') {
     throw new Error(json.message ?? `Permintaan data BPS gagal (${res.status})`);
   }
   return json;
@@ -127,6 +148,17 @@ const mapBerita = (r: Raw): Berita => ({
   ringkasan: teks(r.news),
 });
 
+// Jadwal rilis: model "schedule" (kegiatan rilis BRS di kantor BPS Konawe). Judul = topik, keterangan = jenis dan jam.
+const mapJadwal = (r: Raw): JadwalRilis => {
+  const jam = String(r.time ?? '').match(/^(\d{2}):(\d{2})(?::\d{2})?\s*(.*)$/);
+  return {
+    id: String(r.id),
+    judul: teks(r.topic, 300) || String(r.title ?? ''),
+    tanggal: tanggal(r.date),
+    jenis: [String(r.title ?? ''), jam ? `${jam[1]}.${jam[2]} ${jam[3]}`.trim() : ''].filter(Boolean).join(' · '),
+  };
+};
+
 // Judul infografis BPS sering berakhiran "(1)2026-10-01": nomor urut + tanggal. Tanggal diambil dari sana.
 const SUFIKS_INFOGRAFIS = /\s*\(\d+\)(\d{4}-\d{2}-\d{2})\s*$/;
 const mapInfografis = (r: Raw): Infografis => {
@@ -182,6 +214,15 @@ const IKON_SUBJEK: Record<number, string> = {
 
 type TabelRow = TabelItem & { subjekNama: string };
 
+/** Rentang tahun dari judul tabel statis, mis. "..., 2016-2023" -> "2016–2023"; satu tahun -> "2023". */
+function periodeDariJudul(judul: string): string | undefined {
+  const th = [...judul.matchAll(/\b(19|20)\d{2}\b/g)].map((m) => Number(m[0]));
+  if (th.length === 0) return undefined;
+  const min = Math.min(...th);
+  const max = Math.max(...th);
+  return min === max ? String(max) : `${min}–${max}`;
+}
+
 const mapTabelItem = (r: Raw): TabelRow => ({
   id: String(r.table_id),
   judul: String(r.title ?? '').trim(),
@@ -190,6 +231,7 @@ const mapTabelItem = (r: Raw): TabelRow => ({
   diperbarui: tanggal(r.updt_date),
   ukuran: String(r.size ?? ''),
   excelUrl: urlOrUndef(r.excel),
+  periode: periodeDariJudul(String(r.title ?? '')),
 });
 
 // Daftar tabel Konawe kecil (±280 baris), jadi dimuat sekali lalu dipakai untuk kategori, subjek, dan daftar.
@@ -203,7 +245,7 @@ const getSemuaTabel = () => {
 };
 
 async function getTabelKategori(): Promise<TabelKategori[]> {
-  const semua = await getSemuaTabel();
+  const [semua, dinamis] = await Promise.all([getSemuaTabel(), getKategoriDinamis()]);
   const subjekMap = new Map<number, { nama: string; jumlah: number }>();
   for (const t of semua) {
     const id = Number(t.subjekId);
@@ -212,7 +254,7 @@ async function getTabelKategori(): Promise<TabelKategori[]> {
     subjekMap.set(id, cur);
   }
   const dikenal = new Set(KATEGORI_TABEL.flatMap((k) => k.subjek));
-  return KATEGORI_TABEL.map((k, i, arr) => {
+  const statis = KATEGORI_TABEL.map((k, i, arr) => {
     // Subjek baru yang belum ada di peta masuk ke kategori terakhir (Multi-domain) agar tidak hilang.
     const ids = [...k.subjek, ...(i === arr.length - 1 ? [...subjekMap.keys()].filter((id) => !dikenal.has(id)) : [])];
     return {
@@ -225,9 +267,12 @@ async function getTabelKategori(): Promise<TabelKategori[]> {
         .map((id) => ({ id: String(id), nama: subjekMap.get(id)!.nama, jumlah: subjekMap.get(id)!.jumlah, ikon: IKON_SUBJEK[id] ?? 'grid' })),
     };
   }).filter((k) => k.subjek.length > 0);
+  // Tabel dinamis memuat data terbaru (sampai 2025/2026), jadi ditaruh paling atas.
+  return dinamis ? [dinamis, ...statis] : statis;
 }
 
 async function getTabelBySubjek(subjekId: string) {
+  if (/^d\d+$/.test(subjekId)) return getTabelDinamisBySubjek(subjekId);
   const semua = (await getSemuaTabel()).filter((t) => t.subjekId === subjekId);
   return {
     nama: semua[0]?.subjekNama ?? '',
@@ -236,6 +281,7 @@ async function getTabelBySubjek(subjekId: string) {
 }
 
 async function getTabelDetail(id: string): Promise<TabelDetail | undefined> {
+  if (/^d\d+$/.test(id)) return getTabelDinamisDetail(Number(id.slice(1)));
   if (!/^\d+$/.test(id)) return undefined;
   const json = await request(`/view/domain/${domain()}/model/statictable/lang/ind/id/${id}`);
   const d = json.data as Raw | undefined;
@@ -251,6 +297,165 @@ async function getTabelDetail(id: string): Promise<TabelDetail | undefined> {
     excelUrl: urlOrUndef(d.excel),
     lebar,
     baris,
+  };
+}
+
+// ---------- Tabel dinamis ----------
+// Tabel statis BPS Konawe berhenti di 2018-2019 (sebagian kecil 2024). Data terbaru ada di variabel data dinamis
+// (model "var"): dikelompokkan per subjek BPS, dan isinya disusun jadi tabel (baris = wilayah/kategori,
+// kolom = tahun atau periode, dikelompokkan per variabel turunan).
+
+const IKON_DINAMIS: [RegExp, string][] = [
+  [/penduduk/i, 'people'], [/tenaga kerja|ketenagakerjaan/i, 'briefcase'], [/domestik|pdrb|ekonomi/i, 'cash'],
+  [/inflasi|harga/i, 'pricetag'], [/gender/i, 'male-female'], [/pendidikan/i, 'school'], [/kesehatan/i, 'medkit'],
+  [/miskin/i, 'heart'], [/manusia/i, 'ribbon'], [/pertanian|tanaman|perkebunan|peternakan|perikanan/i, 'leaf'],
+  [/pariwisata|hotel/i, 'camera'], [/listrik|energi/i, 'flash'], [/keuangan|bank|apbd/i, 'card'],
+];
+const ikonDinamis = (nama: string) => IKON_DINAMIS.find(([re]) => re.test(nama))?.[1] ?? 'stats-chart';
+
+type VarRow = { id: number; judul: string; subId: number; subNama: string; tahunAkhir: number };
+
+let cacheVar: Promise<VarRow[]> | undefined;
+const getSemuaVar = () => {
+  cacheVar ??= listAll('var', {}, 20).then((rows) =>
+    rows
+      .map((r) => ({
+        id: Number(r.var_id),
+        judul: String(r.title ?? '').trim(),
+        subId: Number(r.sub_id),
+        subNama: String(r.sub_name ?? 'Lainnya').trim(),
+        tahunAkhir: TAHUN_TERAKHIR_VARIABEL[Number(r.var_id)] ?? -1,
+      }))
+      // 0 = variabel tanpa data sama sekali. Yang belum tercatat (-1) tetap tampil.
+      .filter((v) => v.tahunAkhir !== 0)
+      .sort((a, b) => b.tahunAkhir - a.tahunAkhir || a.judul.localeCompare(b.judul)),
+  );
+  cacheVar.catch(() => {
+    cacheVar = undefined;
+  });
+  return cacheVar;
+};
+
+async function getKategoriDinamis(): Promise<TabelKategori | undefined> {
+  let semua: VarRow[];
+  try {
+    semua = await getSemuaVar();
+  } catch {
+    return undefined; // Kategori tambahan: kegagalannya tidak boleh menyembunyikan tabel statis.
+  }
+  const perSubjek = new Map<number, { nama: string; jumlah: number; terbaru: number }>();
+  for (const v of semua) {
+    const cur = perSubjek.get(v.subId) ?? { nama: v.subNama, jumlah: 0, terbaru: 0 };
+    cur.jumlah += 1;
+    cur.terbaru = Math.max(cur.terbaru, v.tahunAkhir);
+    perSubjek.set(v.subId, cur);
+  }
+  if (perSubjek.size === 0) return undefined;
+  return {
+    id: 'dinamis',
+    nama: 'Data Terbaru (Tabel Dinamis)',
+    ikon: 'sparkles',
+    warna: '#14B8A6',
+    subjek: [...perSubjek.entries()]
+      .sort((a, b) => b[1].terbaru - a[1].terbaru || a[1].nama.localeCompare(b[1].nama))
+      .map(([id, s]) => ({ id: `d${id}`, nama: s.nama, jumlah: s.jumlah, ikon: ikonDinamis(s.nama) })),
+  };
+}
+
+async function getTabelDinamisBySubjek(subjekId: string) {
+  const subId = Number(subjekId.slice(1));
+  const daftar = (await getSemuaVar()).filter((v) => v.subId === subId);
+  return {
+    nama: daftar[0]?.subNama ?? '',
+    tabel: daftar.map((v) => ({
+      id: `d${v.id}`,
+      judul: v.judul,
+      subjekId,
+      diperbarui: '',
+      ukuran: '',
+      periode: v.tahunAkhir > 0 ? `Data sampai ${v.tahunAkhir}` : undefined,
+    })),
+  };
+}
+
+const BATAS_PERIODE = 12;
+
+async function getTabelDinamisDetail(varId: number): Promise<TabelDetail | undefined> {
+  const thJson = await request(`/list/model/th/domain/${domain()}/var/${varId}`);
+  const daftarTh: { th_id: number; th: string }[] = Array.isArray(thJson.data) ? (thJson.data[1] ?? thJson.data) : [];
+  if (daftarTh.length === 0) return undefined;
+
+  // Banyak tahun disesuaikan: data bulanan/triwulanan memakai lebih sedikit tahun agar kolom tidak meledak.
+  const dipakai = [...daftarTh].sort((a, b) => b.th_id - a.th_id).slice(0, 6);
+  const hasil = await Promise.all(
+    potong3(dipakai.map((p) => p.th_id)).map((ids) =>
+      request(`/list/model/data/domain/${domain()}/var/${varId}/th/${ids.join(';')}`),
+    ),
+  );
+  const j0 = hasil[0];
+  const info = (j0.var?.[0] ?? {}) as Raw;
+  const vervar = (j0.vervar ?? []) as { val: number; label: string }[];
+  const turvarSemua = (j0.turvar ?? []) as { val: number; label: string }[];
+  const turtahunSemua = (j0.turtahun ?? []) as { val: number; label: string }[];
+  const tahunSemua = hasil.flatMap((j) => (j.tahun ?? []) as { val: number; label: string }[]);
+  const konten: Raw = Object.assign({}, ...hasil.map((j) => j.datacontent ?? {}));
+  if (vervar.length === 0 || tahunSemua.length === 0) return undefined;
+
+  const turvar = turvarSemua.length > 0 ? turvarSemua : [{ val: 0, label: '' }];
+  const turtahun = turtahunSemua.length > 0 ? turtahunSemua : [{ val: 0, label: '' }];
+  const adaTurtahun = turtahun.length > 1 || (turtahun[0].val !== 0 && turtahun[0].label !== 'Tahun');
+  const banyakTahun = Math.max(1, Math.min(tahunSemua.length, Math.floor(BATAS_PERIODE / turtahun.length)));
+  const tahun = [...tahunSemua].sort((a, b) => a.val - b.val).slice(-banyakTahun);
+  const adaNilai = (th: number, tt: number) =>
+    vervar.some((v) => turvar.some((tv) => typeof konten[`${v.val}${varId}${tv.val}${th}${tt}`] === 'number'));
+  // Buang periode yang kosong di semua baris (mis. tahun lama dengan pembagian wilayah berbeda).
+  const periode = tahun
+    .flatMap((t) => turtahun.map((tt) => ({ th: t, tt, label: adaTurtahun ? `${tt.label} ${t.label}` : t.label })))
+    .filter((p) => adaNilai(p.th.val, p.tt.val));
+  if (periode.length === 0) return undefined;
+
+  const desimal = Number(info.decimal ?? 0) || 0;
+  const adaGrupTurvar = turvar.length > 1 || (turvar[0].label !== '' && turvar[0].label !== 'Tidak ada');
+  const header = (teks: string, span = 1) => ({ teks, span, angka: false });
+  const baris: TabelDetail['baris'] = [];
+  const labelKolomPertama = String(j0.labelvervar ?? '').trim() || 'Uraian';
+  if (adaGrupTurvar) {
+    baris.push({ header: true, sel: [header(''), ...turvar.map((tv) => header(tv.label, periode.length))] });
+    baris.push({ header: true, sel: [header(labelKolomPertama), ...turvar.flatMap(() => periode.map((p) => header(p.label)))] });
+  } else {
+    baris.push({ header: true, sel: [header(labelKolomPertama), ...periode.map((p) => header(p.label))] });
+  }
+  for (const v of vervar) {
+    baris.push({
+      header: false,
+      sel: [
+        { teks: v.label, span: 1, angka: false },
+        ...turvar.flatMap((tv) =>
+          periode.map((p) => {
+            const nilai = konten[`${v.val}${varId}${tv.val}${p.th.val}${p.tt.val}`];
+            return typeof nilai === 'number'
+              ? { teks: formatAngka(nilai, desimal), span: 1, angka: true }
+              : { teks: '–', span: 1, angka: true };
+          }),
+        ),
+      ],
+    });
+  }
+
+  const kolom = turvar.length * periode.length;
+  const tahunAkhir = Math.max(...daftarTh.map((t) => Number(t.th)).filter(Number.isFinite));
+  return {
+    id: `d${varId}`,
+    judul: String(info.label ?? '').trim(),
+    subjekId: `d${info.subj ?? ''}`,
+    subjek: String(info.subj ?? '').trim(),
+    diperbarui: tanggal(j0.last_update),
+    ukuran: '',
+    periode: `Data sampai ${tahunAkhir}`,
+    lebar: [170, ...Array.from({ length: kolom }, () => 92)],
+    baris,
+    satuan: String(info.unit ?? '').trim() || undefined,
+    catatan: teks(info.note, 400) || undefined,
   };
 }
 
@@ -510,8 +715,12 @@ export const apiSource: DataSource = {
   getTabelDetail,
   getInfografis: async () => (await listAll('infographic', {}, 5)).map(mapInfografis),
   getBrs: async () => (await listAll('pressrelease', {}, 5)).map(mapBrs),
-  getBerita: async () => (await listPage('news')).rows.map(mapBerita),
+  getBerita: async () => (await listAll('news', {}, 3)).map(mapBerita),
+  getJadwalRilis: async () => {
+    const semua = (await listAll('schedule', {}, 3)).map(mapJadwal);
+    // Cegah duplikat bila halaman berikutnya mengulang isi halaman pertama; terbaru di atas.
+    return [...new Map(semua.map((j) => [j.id, j])).values()].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  },
   // Tidak tersedia di WebAPI BPS.
-  getJadwalRilis: () => mockSource.getJadwalRilis(),
   getKontak: () => mockSource.getKontak(),
 };

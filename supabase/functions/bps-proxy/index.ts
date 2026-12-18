@@ -13,10 +13,15 @@ const DOMAIN = Deno.env.get('BPS_DOMAIN_CODE') ?? '7403'; // Kab. Konawe
 const WILAYAH = Deno.env.get('BPS_WILAYAH_CODE') ?? '7403000'; // kode wilayah 7 digit (SIMDASI)
 const CACHE_SECONDS = 600;
 
+// Cache memori per instance: banyak pengguna berbagi satu key BPS yang kena batas laju ("Request rate limit exceeded"),
+// jadi permintaan yang sama dalam CACHE_SECONDS tidak diteruskan lagi ke BPS. Hanya respons sukses yang disimpan.
+const memori = new Map<string, { exp: number; body: string }>();
+const MEMORI_MAKS = 400;
+
 // Hanya path yang dipakai SI LAIKA dan hanya untuk domain Konawe.
 const PATH_ALLOWED = new RegExp(
   `^/(` +
-    `list/model/(subcat|subject|var|publication|pressrelease|infographic|news|statictable)/domain/${DOMAIN}` +
+    `list/model/(subcat|subject|var|publication|pressrelease|infographic|news|statictable|schedule)/domain/${DOMAIN}` +
     `|list/model/th/domain/${DOMAIN}/var/\\d+` +
     `|list/model/data/domain/${DOMAIN}/var/\\d+/th/\\d+(;\\d+){0,2}` +
     `|view/domain/${DOMAIN}/model/(publication|pressrelease|news|statictable)/lang/(ind|eng)/id/[\\w-]+` +
@@ -59,9 +64,23 @@ Deno.serve(async (req) => {
     if (k !== 'p' && QUERY_ALLOWED.has(k)) upstream.searchParams.set(k, v);
   }
 
+  const kunciCache = `${path}?${[...upstream.searchParams].sort().join('&')}`;
+  const tersimpan = memori.get(kunciCache);
+  if (tersimpan && tersimpan.exp > Date.now()) {
+    return new Response(tersimpan.body, {
+      status: 200,
+      headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${CACHE_SECONDS}` },
+    });
+  }
+
   try {
     const res = await fetch(upstream, { headers: { Accept: 'application/json' } });
     const body = await res.text();
+    // BPS membalas batas laju dengan HTTP 200 dan status "Error": jangan di-cache.
+    if (res.ok && !body.includes('"status":"Error"')) {
+      if (memori.size >= MEMORI_MAKS) memori.delete(memori.keys().next().value!);
+      memori.set(kunciCache, { exp: Date.now() + CACHE_SECONDS * 1000, body });
+    }
     return new Response(body, {
       status: res.status,
       headers: {

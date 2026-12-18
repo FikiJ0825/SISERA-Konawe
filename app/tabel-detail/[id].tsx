@@ -18,6 +18,8 @@ export default function TabelDetail() {
           <>
             <View className="mb-4 flex-row items-center">
               <View className="flex-1 pr-3">
+                {data.periode ? <Text className="font-bold text-[12px]" style={{ color: aksen }}>{data.periode}</Text> : null}
+                {data.satuan ? <Text className="font-medium text-[12px] text-muted">Satuan: {data.satuan}</Text> : null}
                 {data.diperbarui ? (
                   <Text className="font-medium text-[12px] text-muted">Diperbarui {formatTanggal(data.diperbarui)}</Text>
                 ) : null}
@@ -73,6 +75,7 @@ export default function TabelDetail() {
                 </View>
               </ScrollView>
             </Card>
+            {data.catatan ? <Text className="mt-3 font-regular text-[11.5px] leading-4 text-muted">{data.catatan}</Text> : null}
             <Text className="mt-3 font-regular text-[11.5px] text-muted">Sumber: BPS Kabupaten Konawe</Text>
           </>
         ) : null}

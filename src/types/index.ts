@@ -39,12 +39,14 @@ export type TabelItem = {
   diperbarui: string;
   ukuran: string;
   excelUrl?: string;
+  /** Rentang tahun data pada tabel, mis. "2016–2023" (bila diketahui). */
+  periode?: string;
 };
 
 export type TabelSel = { teks: string; span: number; angka: boolean };
 export type TabelBaris = { header: boolean; sel: TabelSel[] };
 /** Isi tabel siap tampil: lebar tiap kolom (px) dan baris-baris dengan sel yang sudah digabung (colspan). */
-export type TabelDetail = TabelItem & { subjek: string; lebar: number[]; baris: TabelBaris[] };
+export type TabelDetail = TabelItem & { subjek: string; lebar: number[]; baris: TabelBaris[]; satuan?: string; catatan?: string };
 
 export type Infografis = {
   id: string;

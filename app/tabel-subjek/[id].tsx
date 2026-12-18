@@ -41,8 +41,13 @@ export default function TabelSubjek() {
               </View>
               <View className="ml-3.5 flex-1">
                 <Text className="font-bold text-[13.5px] leading-5 text-ink" numberOfLines={4}>{t.judul}</Text>
+                {t.periode ? (
+                  <Text className="mt-1 font-bold text-[12px]" style={{ color: aksen }}>
+                    {t.periode.startsWith('Data') ? t.periode : `Data ${t.periode}`}
+                  </Text>
+                ) : null}
                 {t.diperbarui ? (
-                  <Text className="mt-1 font-medium text-[12px] text-muted">Diperbarui {formatTanggal(t.diperbarui)}</Text>
+                  <Text className="mt-0.5 font-medium text-[12px] text-muted">Diperbarui {formatTanggal(t.diperbarui)}</Text>
                 ) : null}
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
