@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
+import { PressableScale as Pressable } from '@/components/motion';
 import { Field } from '@/components/form';
 import { DatePicker, formatTanggal, TimePicker } from '@/components/pickers';
 import { Card, IconBadge, Screen, ScreenHeader } from '@/components/ui';
@@ -76,7 +77,7 @@ export default function Konsultasi() {
           {METODE.map((m) => {
             const on = metode === m.id;
             return (
-              <Pressable key={m.id} onPress={() => setMetode(m.id)} className="flex-1 active:opacity-85" accessibilityRole="radio" accessibilityState={{ selected: on }}>
+              <Pressable key={m.id} onPress={() => setMetode(m.id)} haptic="ringan" className="flex-1" accessibilityRole="radio" accessibilityState={{ selected: on }}>
                 <View className="rounded-3xl p-4" style={{ backgroundColor: on ? colors.primary700 : '#FFFFFF', minHeight: 132, borderWidth: 1, borderColor: on ? colors.primary700 : colors.line }}>
                   <IconBadge icon={m.ikon} accent={on ? { fg: '#FFFFFF', bg: 'rgba(255,255,255,0.22)' } : 0} />
                   <Text className="mt-3 font-bold text-[14px]" style={{ color: on ? '#FFFFFF' : colors.ink }}>{m.judul}</Text>
@@ -120,7 +121,7 @@ export default function Konsultasi() {
             <Field label="Email" value={email} onChangeText={setEmail} error={err.email} placeholder="nama@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
           </View>
 
-          <Pressable onPress={kirim} className="h-12 flex-row items-center justify-center rounded-2xl bg-orange active:opacity-85" accessibilityRole="button">
+          <Pressable onPress={kirim} haptic="sedang" className="h-12 flex-row items-center justify-center rounded-2xl bg-orange" accessibilityRole="button">
             <Ionicons name="logo-whatsapp" size={20} color="#fff" />
             <Text className="ml-2 font-bold text-[14px] text-white">Kirim ke WhatsApp Admin</Text>
           </Pressable>

@@ -43,10 +43,11 @@ export type TabelItem = {
   periode?: string;
 };
 
-export type TabelSel = { teks: string; span: number; angka: boolean };
+/** `nilai` = angka asli (tanpa pemformatan) bila tersedia, dipakai saat ekspor Excel. */
+export type TabelSel = { teks: string; span: number; angka: boolean; nilai?: number };
 export type TabelBaris = { header: boolean; sel: TabelSel[] };
 /** Isi tabel siap tampil: lebar tiap kolom (px) dan baris-baris dengan sel yang sudah digabung (colspan). */
-export type TabelDetail = TabelItem & { subjek: string; lebar: number[]; baris: TabelBaris[]; satuan?: string; catatan?: string };
+export type TabelDetail = TabelItem & { subjek: string; lebar: number[]; baris: TabelBaris[]; satuan?: string; catatan?: string; formatAngka?: string };
 
 export type Infografis = {
   id: string;

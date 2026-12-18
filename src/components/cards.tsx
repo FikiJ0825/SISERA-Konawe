@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
+import { AngkaNaik, PressableScale as Pressable } from '@/components/motion';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useLayout } from '@/hooks/useLayout';
 import { accentFor, colors } from '@/theme';
@@ -20,7 +21,7 @@ export function IndicatorCard({ item, index, width }: { item: Indikator; index?:
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/indikator/[id]', params: { id: item.id } })}
-      className='active:opacity-90'
+      className=''
       style={{ width: width ?? cardWidth }}
       accessibilityRole='button'
     >
@@ -37,7 +38,7 @@ export function IndicatorCard({ item, index, width }: { item: Indikator; index?:
         <View className='flex-1 justify-end pt-3'>
           <View className='flex-row items-end justify-between'>
             <View>
-              <Text className={`font-extrabold text-[26px] ${solid ? 'text-white' : 'text-primary-700'}`} maxFontSizeMultiplier={1.2}>{item.nilai}</Text>
+              <AngkaNaik teks={item.nilai} className={`font-extrabold text-[26px] ${solid ? 'text-white' : 'text-primary-700'}`} maxFontSizeMultiplier={1.2} />
               <Text className={`font-medium text-[12px] ${solid ? 'text-white/85' : 'text-muted'}`}>
                 {item.satuan} · {item.periode}
               </Text>
@@ -58,7 +59,7 @@ export function IndicatorRow({ item }: { item: Indikator }) {
   const saved = isBookmarked(item.id);
   return (
     <Card className="mx-5 mb-3 p-4">
-      <Pressable onPress={() => router.push({ pathname: '/indikator/[id]', params: { id: item.id } })} className="flex-row items-center active:opacity-80">
+      <Pressable onPress={() => router.push({ pathname: '/indikator/[id]', params: { id: item.id } })} className="flex-row items-center">
         <IconBadge icon={asIcon(item.ikon, 'stats-chart')} accent={accentFor(item.id)} />
         <View className="ml-3.5 flex-1">
           <Text className="font-bold text-[14px] leading-5 text-ink" numberOfLines={2}>
@@ -66,7 +67,7 @@ export function IndicatorRow({ item }: { item: Indikator }) {
           </Text>
           <Text className="mt-0.5 font-medium text-[12px] text-muted">{item.kategori}</Text>
           <View className="mt-1.5 flex-row items-baseline">
-            <Text className="font-extrabold text-[20px] text-primary-700">{item.nilai}</Text>
+            <AngkaNaik teks={item.nilai} className="font-extrabold text-[20px] text-primary-700" />
             <Text className="ml-1.5 font-medium text-[12px] text-muted">
               {item.satuan} · {item.periode}
             </Text>
@@ -85,7 +86,7 @@ export function PublicationRow({ item }: { item: Publikasi }) {
     <Pressable
       onPress={() => item.pdfUrl && Linking.openURL(item.pdfUrl)}
       disabled={!item.pdfUrl}
-      className="active:opacity-80"
+      className=""
       accessibilityRole="button"
       accessibilityLabel={`Buka publikasi ${item.judul}`}
     >
@@ -116,7 +117,7 @@ export function BrsCard({ item }: { item: Brs }) {
     <Pressable
       onPress={() => item.pdfUrl && Linking.openURL(item.pdfUrl)}
       disabled={!item.pdfUrl}
-      className="active:opacity-80"
+      className=""
       accessibilityRole="button"
       accessibilityLabel={`Buka BRS ${item.judul}`}
     >
@@ -140,7 +141,7 @@ export function InfografisCard({ item, fluid }: { item: Infografis; fluid?: bool
     <>
       <Pressable
         onPress={() => setOpen(true)}
-        className={`active:opacity-85 ${fluid ? 'w-full' : 'mr-3.5'}`}
+        className={` ${fluid ? 'w-full' : 'mr-3.5'}`}
         style={fluid ? undefined : { width: cardWidth * 0.88 }}
         accessibilityRole='button'
         accessibilityLabel={`Pratinjau infografis ${item.judul}`}

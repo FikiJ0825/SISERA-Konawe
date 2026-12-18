@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
+import { PressableScale as Pressable } from '@/components/motion';
 import { Card, Screen, ScreenHeader } from '@/components/ui';
 import { colors } from '@/theme';
 

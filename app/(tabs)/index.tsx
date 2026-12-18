@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Linking, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Muncul, PressableScale as Pressable } from '@/components/motion';
 import { BrsCard, IndicatorCard, InfografisCard, PublicationRow } from '@/components/cards';
 import { Card, Container, HeaderDecor, HeaderGradient, IconBadge, SearchBar, SectionHeader, ShortcutTile, StateView, asIcon, keyboardScrollProps, type IconName } from '@/components/ui';
 import { env } from '@/config/env';
@@ -97,7 +98,7 @@ export default function Beranda() {
       ) : (
         <ScrollView horizontal nestedScrollEnabled directionalLockEnabled showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 14, gap: 14 }} decelerationRate="fast" snapToInterval={cardWidth + 14} snapToAlignment="start">
           {(indikator.data ?? []).slice(0, 6).map((it, i) => (
-            <IndicatorCard key={it.id} item={it} index={i} />
+            <Muncul key={it.id} index={i}><IndicatorCard item={it} index={i} /></Muncul>
           ))}
         </ScrollView>
       )}
@@ -121,11 +122,12 @@ export default function Beranda() {
         ))}
       </View>
       {tab === 'Publikasi' ? (
-        publikasi.loading ? <StateView loading /> : (publikasi.data ?? []).slice(0, 3).map((p) => <PublicationRow key={p.id} item={p} />)
+        publikasi.loading ? <StateView loading /> : (publikasi.data ?? []).slice(0, 3).map((p, i) => <Muncul key={p.id} index={i}><PublicationRow item={p} /></Muncul>)
       ) : null}
       {tab === 'Tabel'
-        ? (tabel.data ?? []).slice(0, 3).map((k) => (
-            <Pressable key={k.id} onPress={() => router.push('/tabel')} className="active:opacity-80">
+        ? (tabel.data ?? []).slice(0, 3).map((k, i) => (
+            <Muncul key={k.id} index={i}>
+            <Pressable onPress={() => router.push('/tabel')} className="">
               <Card className="mx-5 mb-3 flex-row items-center p-4">
                 <IconBadge icon={asIcon(k.ikon, 'grid')} accent={{ fg: k.warna, bg: `${k.warna}22` }} />
                 <View className="ml-3.5 flex-1">
@@ -135,10 +137,11 @@ export default function Beranda() {
                 <Ionicons name="chevron-forward" size={18} color={colors.muted} />
               </Card>
             </Pressable>
+            </Muncul>
           ))
         : null}
       {tab === 'BRS'
-        ? (brs.data ?? []).slice(0, 3).map((b) => <BrsCard key={b.id} item={b} />)
+        ? (brs.data ?? []).slice(0, 3).map((b, i) => <Muncul key={b.id} index={i}><BrsCard item={b} /></Muncul>)
         : null}
 
       {/* Infografis */}
@@ -176,7 +179,7 @@ function ContactLine({ icon, text, href }: { icon: IconName; text?: string; href
     </>
   );
   return href ? (
-    <Pressable onPress={() => Linking.openURL(href)} className="mt-3 flex-row items-start active:opacity-70" accessibilityRole="link">
+    <Pressable onPress={() => Linking.openURL(href)} className="mt-3 flex-row items-start" accessibilityRole="link">
       {body}
     </Pressable>
   ) : (

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { AngkaNaik, PressableScale as Pressable } from '@/components/motion';
 import { ChartLegend, TrendChart } from '@/components/TrendChart';
 import { Card, Screen, ScreenHeader, StateView, asIcon } from '@/components/ui';
 import { useBookmarks } from '@/hooks/useBookmarks';
@@ -42,7 +43,7 @@ export default function IndikatorDetail() {
                 <View className="ml-3.5">
                   <Text className="font-medium text-[12px] text-muted">Nilai terbaru · {data.periode}</Text>
                   <View className="flex-row items-baseline">
-                    <Text className="font-extrabold text-[30px] text-primary-700">{data.nilai}</Text>
+                    <AngkaNaik teks={data.nilai} className="font-extrabold text-[30px] text-primary-700" />
                     <Text className="ml-2 font-semibold text-[13px] text-muted">{data.satuan}</Text>
                   </View>
                 </View>

@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { PressableScale as Pressable } from '@/components/motion';
 import { MAX_CONTENT_WIDTH, TAB_BAR_BASE_HEIGHT, useLayout } from '@/hooks/useLayout';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { bukaWhatsApp } from '@/lib/whatsapp';
@@ -20,7 +21,7 @@ export function WalistikFab() {
         onPress={() => bukaWhatsApp('Halo Walistik BPS Kabupaten Konawe, saya ingin bertanya tentang data statistik.')}
         accessibilityRole="button"
         accessibilityLabel="Chat WhatsApp Walistik"
-        className="items-center justify-center rounded-full bg-white active:opacity-80"
+        className="items-center justify-center rounded-full bg-white"
         style={{ width: SIZE, height: SIZE, shadowColor: '#0B3250', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 }}
       >
         <Image source={require('../../assets/images/walistik-icon.png')} style={{ width: SIZE - 10, height: SIZE - 10 }} contentFit="contain" />

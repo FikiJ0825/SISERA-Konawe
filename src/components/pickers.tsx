@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { PressableScale as Pressable } from '@/components/motion';
 import { namaLibur, TAHUN_TERSEDIA } from '@/data/hariLibur';
+import { PanahPutar, PanelBuka } from '@/components/motion';
 import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -50,7 +52,7 @@ function Dropdown({ label, icon, placeholder, value, error, open, onToggle, chil
         <Text className="text-orange"> *</Text>
       </Text>
       <View className="overflow-hidden rounded-2xl" style={{ borderWidth: 1, borderColor: garis, backgroundColor: open ? '#FFFFFF' : colors.surface }}>
-        <Pressable onPress={onToggle} className="active:opacity-75" accessibilityRole="button" accessibilityLabel={`${label}: ${value ?? placeholder}`} accessibilityState={{ expanded: open }}>
+        <Pressable onPress={onToggle} haptic="ringan" scaleTo={0.985} className="" accessibilityRole="button" accessibilityLabel={`${label}: ${value ?? placeholder}`} accessibilityState={{ expanded: open }}>
           <View className="flex-row items-center px-3" style={{ minHeight: 52 }}>
             <View className="h-8 w-8 items-center justify-center rounded-xl" style={{ backgroundColor: value ? colors.primary700 : colors.primary100 }}>
               <Ionicons name={icon} size={17} color={value ? '#FFFFFF' : colors.primary600} />
@@ -58,10 +60,10 @@ function Dropdown({ label, icon, placeholder, value, error, open, onToggle, chil
             <Text numberOfLines={1} className="mx-3 flex-1 text-[14px]" style={{ color: value ? colors.ink : colors.muted }} maxFontSizeMultiplier={1.2}>
               <Text className={value ? 'font-bold' : 'font-medium'}>{value ?? placeholder}</Text>
             </Text>
-            <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+            <PanahPutar open={open} size={18} color={colors.muted} />
           </View>
         </Pressable>
-        {open ? <View style={{ borderTopWidth: 1, borderTopColor: colors.line }}>{children}</View> : null}
+        {open ? <PanelBuka style={{ borderTopWidth: 1, borderTopColor: colors.line }}>{children}</PanelBuka> : null}
       </View>
       {error ? <Text className="mt-1 font-medium text-[12px] text-orange">{error}</Text> : null}
     </View>
@@ -70,7 +72,7 @@ function Dropdown({ label, icon, placeholder, value, error, open, onToggle, chil
 
 function TombolBulan({ icon, label, disabled, onPress }: { icon: IconName; label: string; disabled: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} className="active:opacity-70" accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }}>
+    <Pressable onPress={onPress} disabled={disabled} className="" accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }}>
       <View className="h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: colors.surface, opacity: disabled ? 0.35 : 1 }}>
         <Ionicons name={icon} size={18} color={colors.ink} />
       </View>
@@ -134,8 +136,10 @@ export function DatePicker({
               <View key={d.getDate()} style={{ width: `${100 / 7}%` }}>
                 <Pressable
                   onPress={() => onChange(d)}
+                  haptic="ringan"
+                  scaleTo={0.88}
                   disabled={off}
-                  className="items-center py-0.5 active:opacity-70"
+                  className="items-center py-0.5"
                   accessibilityRole="button"
                   accessibilityLabel={merah ? `${formatTanggal(d)}, libur ${merah}` : formatTanggal(d)}
                   accessibilityState={{ selected: on, disabled: off }}
@@ -214,7 +218,7 @@ export function TimePicker({
             {g.isi.map((j) => {
               const on = value === j;
               return (
-                <Pressable key={j} onPress={() => onChange(j)} className="active:opacity-70" accessibilityRole="button" accessibilityState={{ selected: on }}>
+                <Pressable key={j} onPress={() => onChange(j)} haptic="ringan" scaleTo={0.985} className="" accessibilityRole="button" accessibilityState={{ selected: on }}>
                   <View className="mx-1.5 flex-row items-center justify-between rounded-xl px-2.5" style={{ minHeight: 42, backgroundColor: on ? colors.primary100 : 'transparent' }}>
                     <Text className={on ? 'font-bold text-[14px]' : 'font-medium text-[14px]'} style={{ color: on ? colors.primary800 : colors.ink }} maxFontSizeMultiplier={1.2}>
                       {j} WITA

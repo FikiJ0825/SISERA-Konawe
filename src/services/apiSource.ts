@@ -434,7 +434,7 @@ async function getTabelDinamisDetail(varId: number): Promise<TabelDetail | undef
           periode.map((p) => {
             const nilai = konten[`${v.val}${varId}${tv.val}${p.th.val}${p.tt.val}`];
             return typeof nilai === 'number'
-              ? { teks: formatAngka(nilai, desimal), span: 1, angka: true }
+              ? { teks: formatAngka(nilai, desimal), span: 1, angka: true, nilai }
               : { teks: '–', span: 1, angka: true };
           }),
         ),
@@ -455,6 +455,7 @@ async function getTabelDinamisDetail(varId: number): Promise<TabelDetail | undef
     lebar: [170, ...Array.from({ length: kolom }, () => 92)],
     baris,
     satuan: String(info.unit ?? '').trim() || undefined,
+    formatAngka: desimal > 0 ? `#,##0.${'0'.repeat(desimal)}` : '#,##0',
     catatan: teks(info.note, 400) || undefined,
   };
 }

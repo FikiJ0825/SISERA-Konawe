@@ -1,6 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, ScrollView, Text, View } from 'react-native';
+import { TombolUnduh, type StatusUnduh } from '@/components/motion';
+import { buatXlsx, konfirmasiUnduh, namaBerkasAman, simpanDanBagikan } from '@/lib/unduh';
 import { Card, Screen, ScreenHeader, StateView, formatTanggal } from '@/components/ui';
 import { useTabelDetail } from '@/hooks/useData';
 import { colors } from '@/theme';
@@ -9,6 +11,25 @@ export default function TabelDetail() {
   const { id, warna } = useLocalSearchParams<{ id: string; warna?: string }>();
   const aksen = warna || colors.primary700;
   const { data, loading, error, reload } = useTabelDetail(String(id));
+  const [status, setStatus] = useState<StatusUnduh>('diam');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function unduh() {
+    if (!data) return;
+    const nama = namaBerkasAman(data.judul);
+    if (!(await konfirmasiUnduh(nama))) return;
+    setStatus('memuat');
+    try {
+      // Tabel statis punya berkas Excel dari BPS; tabel dinamis disusun di perangkat dari datanya.
+      await simpanDanBagikan(nama, data.excelUrl ?? (await buatXlsx(data)));
+      setStatus('selesai');
+      timer.current = setTimeout(() => setStatus('diam'), 2200);
+    } catch {
+      setStatus('diam');
+      Alert.alert('Gagal mengunduh', 'File Excel belum bisa disiapkan. Periksa koneksi lalu coba lagi.');
+    }
+  }
 
   return (
     <Screen header={<ScreenHeader title={data?.judul ?? 'Tabel Statistik'} subtitle={data?.subjek || undefined} onBack />}>
@@ -25,18 +46,7 @@ export default function TabelDetail() {
                 ) : null}
                 <Text className="mt-0.5 font-medium text-[11.5px] text-muted">Geser ke samping untuk melihat seluruh kolom</Text>
               </View>
-              {data.excelUrl ? (
-                <Pressable
-                  onPress={() => Linking.openURL(data.excelUrl!)}
-                  className="h-11 flex-row items-center rounded-2xl px-4 active:opacity-80"
-                  style={{ backgroundColor: aksen }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Unduh tabel dalam format Excel"
-                >
-                  <Ionicons name="download-outline" size={18} color="#fff" />
-                  <Text className="ml-2 font-bold text-[13px] text-white">Excel</Text>
-                </Pressable>
-              ) : null}
+              <TombolUnduh status={status} onPress={unduh} warna={aksen} />
             </View>
 
             <Card className="overflow-hidden">

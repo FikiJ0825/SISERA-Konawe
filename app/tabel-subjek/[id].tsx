@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { PressableScale as Pressable } from '@/components/motion';
+import { Muncul } from '@/components/motion';
 import { Card, Screen, ScreenHeader, SearchBar, StateView, formatTanggal } from '@/components/ui';
 import { useTabelBySubjek } from '@/hooks/useData';
 import { colors } from '@/theme';
@@ -28,11 +30,10 @@ export default function TabelSubjek() {
     >
       <View className="pt-5">
         <StateView loading={loading} error={error} empty={!loading && !error && list.length === 0} onRetry={reload} />
-        {list.map((t) => (
+        {list.map((t, i) => (
+          <Muncul key={t.id} index={i}>
           <Pressable
-            key={t.id}
             onPress={() => router.push({ pathname: '/tabel-detail/[id]', params: { id: t.id, warna: aksen } })}
-            className="active:opacity-80"
             accessibilityRole="button"
           >
             <Card className="mx-5 mb-3 flex-row items-center p-4">
@@ -53,6 +54,7 @@ export default function TabelSubjek() {
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             </Card>
           </Pressable>
+          </Muncul>
         ))}
       </View>
     </Screen>

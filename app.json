@@ -54,6 +54,7 @@
         }
       ],
       "expo-font",
+      "./plugins/withLogoRecents",
       "expo-image",
       [
         "expo-notifications",

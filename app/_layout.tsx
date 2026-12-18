@@ -14,6 +14,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
+import { LogoPrivasi } from '@/components/LogoPrivasi';
 import { BookmarkProvider } from '@/hooks/useBookmarks';
 import { NotifikasiProvider } from '@/hooks/useNotifikasi';
 import { colors } from '@/theme';
@@ -48,6 +49,7 @@ export default function RootLayout() {
           </NotifikasiProvider>
         </BookmarkProvider>
       )}
+      <LogoPrivasi />
       {!splashDone && <AnimatedSplash ready={ready} onFinish={() => setSplashDone(true)} />}
     </GestureHandlerRootView>
   );

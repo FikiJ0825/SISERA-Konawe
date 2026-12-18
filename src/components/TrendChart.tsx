@@ -1,15 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
+import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, ClipPath, G, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { colors, fonts } from '@/theme';
 import type { TrenPoint } from '@/types';
 
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+const AnimatedG = Animated.createAnimatedComponent(G);
 const HEIGHT = 190;
 const PAD = { top: 22, right: 18, bottom: 28, left: 18 };
 
 /** Grafik garis + area sederhana (tanpa pustaka chart) agar ringan dan aman di Expo Go. */
 export function TrendChart({ data, color = colors.primary600 }: { data: TrenPoint[]; color?: string }) {
   const [width, setWidth] = useState(0);
+  // Garis "tergambar" dari kiri ke kanan lewat penutup (clip) yang melebar; titik akhir muncul setelahnya.
+  const maju = useSharedValue(0);
+  const kurangiGerak = useReducedMotion();
+  const kunci = data.map((d) => d.nilai).join(',');
+  useEffect(() => {
+    maju.value = kurangiGerak ? 1 : 0;
+    if (!kurangiGerak) maju.value = withDelay(120, withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
+  }, [kunci, kurangiGerak, maju]);
+  const propsPenutup = useAnimatedProps(() => ({ width: width * maju.value }));
+  const propsTitik = useAnimatedProps(() => ({ opacity: Math.max(0, (maju.value - 0.85) / 0.15) }));
   if (data.length < 2) return null;
 
   const values = data.map((d) => d.nilai);
@@ -46,6 +59,9 @@ export function TrendChart({ data, color = colors.primary600 }: { data: TrenPoin
       {width > 0 ? (
         <Svg width={width} height={HEIGHT}>
           <Defs>
+            <ClipPath id="gambar">
+              <AnimatedRect x={0} y={0} height={HEIGHT} animatedProps={propsPenutup} />
+            </ClipPath>
             <LinearGradient id="area" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={color} stopOpacity={0.28} />
               <Stop offset="1" stopColor={color} stopOpacity={0} />
@@ -54,15 +70,17 @@ export function TrendChart({ data, color = colors.primary600 }: { data: TrenPoin
           {[0, 0.5, 1].map((t) => (
             <Line key={t} x1={PAD.left} x2={width - PAD.right} y1={PAD.top + innerH * t} y2={PAD.top + innerH * t} stroke={colors.line} strokeWidth={1} strokeDasharray="4 5" />
           ))}
-          <Path d={area} fill="url(#area)" />
-          <Path d={line} stroke={color} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d={area} fill="url(#area)" clipPath="url(#gambar)" />
+          <Path d={line} stroke={color} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" clipPath="url(#gambar)" />
           {pts.map((p, i) => (
             <SvgText key={p.label + i} x={p.x} y={HEIGHT - 8} fontSize={10.5} fontFamily={fonts.medium} fill={colors.muted} textAnchor={i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}>
               {p.label}
             </SvgText>
           ))}
-          <Circle cx={last.x} cy={last.y} r={9} fill={colors.orange} opacity={0.22} />
-          <Circle cx={last.x} cy={last.y} r={5} fill="#fff" stroke={colors.orange} strokeWidth={3} />
+          <AnimatedG animatedProps={propsTitik}>
+            <Circle cx={last.x} cy={last.y} r={9} fill={colors.orange} opacity={0.22} />
+            <Circle cx={last.x} cy={last.y} r={5} fill="#fff" stroke={colors.orange} strokeWidth={3} />
+          </AnimatedG>
         </Svg>
       ) : null}
     </View>

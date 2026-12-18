@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { PublicationRow } from '@/components/cards';
+import { Muncul } from '@/components/motion';
 import { Screen, ScreenHeader, SearchBar, StateView } from '@/components/ui';
 import { usePublikasi } from '@/hooks/useData';
 
@@ -24,8 +25,8 @@ export default function Publikasi() {
     >
       <View className="pt-5">
         <StateView loading={loading} error={error} empty={!loading && !error && list.length === 0} onRetry={reload} />
-        {list.map((p) => (
-          <PublicationRow key={p.id} item={p} />
+        {list.map((p, i) => (
+          <Muncul key={p.id} index={i}><PublicationRow item={p} /></Muncul>
         ))}
       </View>
     </Screen>
