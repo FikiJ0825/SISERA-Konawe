@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import { cssInterop } from 'nativewind';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
@@ -25,6 +24,8 @@ import { colors } from '@/theme';
  * "kurangi gerakan" di pengaturan HP. Hanya memakai transform/opacity agar ringan di Android menengah.
  */
 
+/** Bendera uji sementara: true = efek tekan/masuk dimatikan (untuk melacak crash iOS). */
+const TANPA_ANIMASI = true;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 // Agar className NativeWind tetap bekerja pada komponen Reanimated.
 cssInterop(AnimatedPressable, { className: 'style' });
@@ -62,6 +63,7 @@ export function PressableScale({ children, scaleTo = 0.97, haptic = false, onPre
   return (
     <AnimatedPressable
       {...rest}
+      {...(TANPA_ANIMASI ? { style: style as any } : {})}
       onPressIn={(e) => {
         tekan.value = withTiming(1, { duration: 90 });
         onPressIn?.(e);
@@ -74,7 +76,7 @@ export function PressableScale({ children, scaleTo = 0.97, haptic = false, onPre
         getar(haptic);
         onPress?.(e);
       }}
-      style={[style, anim]}
+      style={TANPA_ANIMASI ? (style as any) : [style, anim]}
     >
       {children}
     </AnimatedPressable>
@@ -86,7 +88,7 @@ export function PressableScale({ children, scaleTo = 0.97, haptic = false, onPre
 /** Bungkus item daftar: memudar sambil naik, tiap item sedikit tertunda (maksimal 8 item pertama). */
 export function Muncul({ children, index = 0, style }: { children: ReactNode; index?: number; style?: StyleProp<ViewStyle> }) {
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 45).duration(340).springify().damping(18)} style={style}>
+    <Animated.View entering={TANPA_ANIMASI ? undefined : FadeInDown.delay(Math.min(index, 8) * 45).duration(340).springify().damping(18)} style={style}>
       {children}
     </Animated.View>
   );
@@ -110,7 +112,7 @@ export function PanahPutar({ open, size = 20, color }: { open: boolean; size?: n
 /** Isi dropdown/accordion yang meluncur turun saat muncul dan memudar saat hilang. */
 export function PanelBuka({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <Animated.View entering={FadeInDown.duration(240).springify().damping(20)} exiting={FadeOut.duration(120)} style={style}>
+    <Animated.View entering={TANPA_ANIMASI ? undefined : FadeInDown.duration(240).springify().damping(20)} exiting={TANPA_ANIMASI ? undefined : FadeOut.duration(120)} style={style}>
       {children}
     </Animated.View>
   );
@@ -162,33 +164,17 @@ export function AngkaNaik({ teks, className, maxFontSizeMultiplier }: { teks: st
 
 /* ---------- Kerangka memuat (skeleton) ---------- */
 
-function Kilau() {
-  const geser = useSharedValue(-1);
+export function SkeletonBox({ style }: { style?: StyleProp<ViewStyle> }) {
+  // Denyut opacity saja (tanpa translasi persen/gradasi) supaya aman di iOS Expo Go.
+  const denyut = useSharedValue(1);
   const kurangiGerak = useReducedMotion();
   useEffect(() => {
     if (kurangiGerak) return;
-    geser.value = withRepeat(withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.quad) }), -1, false);
-    return () => cancelAnimation(geser);
-  }, [geser, kurangiGerak]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ translateX: `${geser.value * 100}%` as any }] }));
-  return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }, anim]}>
-      <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.65)', 'rgba(255,255,255,0)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{ flex: 1 }}
-      />
-    </Animated.View>
-  );
-}
-
-export function SkeletonBox({ style }: { style?: StyleProp<ViewStyle> }) {
-  return (
-    <View style={[{ backgroundColor: colors.primary100, overflow: 'hidden', borderRadius: 10 }, style]}>
-      <Kilau />
-    </View>
-  );
+    denyut.value = withRepeat(withSequence(withTiming(0.45, { duration: 700 }), withTiming(1, { duration: 700 })), -1, false);
+    return () => cancelAnimation(denyut);
+  }, [denyut, kurangiGerak]);
+  const anim = useAnimatedStyle(() => ({ opacity: denyut.value }));
+  return <Animated.View style={[{ backgroundColor: colors.primary100, borderRadius: 10 }, style, anim]} />;
 }
 
 /** Kerangka kartu daftar (ikon + dua baris teks), pengganti spinner. */
