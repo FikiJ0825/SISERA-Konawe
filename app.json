@@ -17,7 +17,13 @@
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
-      "package": "com.fikij0825.silaika.test"
+      "package": "id.go.bps.konawekab.silaika",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -29,7 +35,7 @@
         "projectId": "8bd6e7d7-23d0-4128-8882-0590ffa34e7f"
       }
     },
-    "owner": "maf_logictech",
+    "owner": "maf_logic",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -48,7 +54,16 @@
         }
       ],
       "expo-font",
-      "expo-image"
+      "./plugins/withLogoRecents",
+      "expo-image",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#1E73BE",
+          "sounds": ["./assets/sounds/silaika_notif.wav"]
+        }
+      ]
     ],
     "scheme": "silaika",
     "experiments": {

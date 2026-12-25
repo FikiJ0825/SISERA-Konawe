@@ -8,6 +8,7 @@ import type {
   JadwalRilis,
   Kontak,
   Publikasi,
+  TabelItem,
   TabelKategori,
 } from '@/types';
 
@@ -127,48 +128,36 @@ export const publikasi: Publikasi[] = [
 export const tabelKategori: TabelKategori[] = [
   {
     id: 'sosial',
-    nama: 'Sosial dan Kependudukan',
+    nama: 'Statistik Demografi dan Sosial',
     ikon: 'people',
+    warna: '#2B8CC8',
     subjek: [
-      { id: 'agama', nama: 'Agama' },
-      { id: 'gender', nama: 'Gender' },
-      { id: 'geografi', nama: 'Geografi' },
-      { id: 'ipm', nama: 'Indeks Pembangunan Manusia' },
-      { id: 'kemiskinan', nama: 'Kemiskinan dan Ketimpangan' },
-      { id: 'kependudukan', nama: 'Kependudukan' },
+      { id: '519', nama: 'Kependudukan dan Migrasi', jumlah: 2 },
+      { id: '521', nama: 'Pendidikan', jumlah: 1 },
     ],
   },
   {
     id: 'ekonomi',
-    nama: 'Ekonomi dan Perdagangan',
+    nama: 'Statistik Ekonomi',
     ikon: 'cash',
-    subjek: [
-      { id: 'pdrb', nama: 'Produk Domestik Regional Bruto' },
-      { id: 'inflasi', nama: 'Inflasi' },
-      { id: 'perdagangan', nama: 'Perdagangan' },
-      { id: 'keuangan', nama: 'Keuangan dan Harga' },
-    ],
+    warna: '#E8893A',
+    subjek: [{ id: '536', nama: 'Harga-Harga', jumlah: 1 }],
   },
   {
-    id: 'pertanian',
-    nama: 'Pertanian dan Pertambangan',
+    id: 'lingkungan',
+    nama: 'Statistik Lingkungan Hidup dan Multi-domain',
     ikon: 'leaf',
-    subjek: [
-      { id: 'tanaman', nama: 'Tanaman Pangan' },
-      { id: 'perkebunan', nama: 'Perkebunan' },
-      { id: 'perikanan', nama: 'Perikanan' },
-      { id: 'pertambangan', nama: 'Pertambangan dan Energi' },
-    ],
+    warna: '#4E9F2E',
+    subjek: [{ id: '539', nama: 'Lingkungan', jumlah: 1 }],
   },
-  {
-    id: 'kerja',
-    nama: 'Ketenagakerjaan',
-    ikon: 'briefcase',
-    subjek: [
-      { id: 'angkatan', nama: 'Angkatan Kerja' },
-      { id: 'upah', nama: 'Upah' },
-    ],
-  },
+];
+
+export const tabelContoh: TabelItem[] = [
+  { id: 't1', judul: 'Contoh Tabel Penduduk (data contoh, bukan data resmi)', subjekId: '519', diperbarui: '2025-01-10', ukuran: '0.02 MB' },
+  { id: 't2', judul: 'Contoh Tabel Jumlah Rumah Tangga (data contoh, bukan data resmi)', subjekId: '519', diperbarui: '2025-01-10', ukuran: '0.02 MB' },
+  { id: 't3', judul: 'Contoh Tabel Sekolah (data contoh, bukan data resmi)', subjekId: '521', diperbarui: '2025-01-10', ukuran: '0.02 MB' },
+  { id: 't4', judul: 'Contoh Tabel Inflasi (data contoh, bukan data resmi)', subjekId: '536', diperbarui: '2025-01-10', ukuran: '0.02 MB' },
+  { id: 't5', judul: 'Contoh Tabel Lingkungan (data contoh, bukan data resmi)', subjekId: '539', diperbarui: '2025-01-10', ukuran: '0.02 MB' },
 ];
 
 export const infografis: Infografis[] = [
@@ -198,9 +187,9 @@ export const jadwalRilis: JadwalRilis[] = [
 
 export const kontak: Kontak = {
   nama: 'BPS Kabupaten Konawe',
-  alamat: 'Alamat resmi menyusul dari BPS Kabupaten Konawe',
-  telepon: '-',
-  email: '-',
+  alamat: 'Jl. Inolobunggadue Unaaha',
+  telepon: '(0408) 2421019',
+  email: 'bps7403@bps.go.id',
   website: 'https://konawekab.bps.go.id',
   instagram: '-',
   facebook: '-',

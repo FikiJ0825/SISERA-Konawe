@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Animated, {
   interpolate,
+  interpolateColor,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
@@ -29,6 +30,9 @@ const TAB_META: Record<string, { label: string; icon: IconName; iconActive: Icon
     iconActive: 'ellipsis-horizontal-circle',
   },
 };
+
+// Warna gelembung/label aktif per tab (urutan rute): biru, hijau, oranye, ungu, teal.
+const TAB_COLORS = ['#1E73BE', '#3E9B43', '#E8801F', '#7C5CBF', '#0E9F8F'];
 
 const BAR_HEIGHT = 66;
 const OVERHANG = 30; // bagian lingkaran yang menonjol di atas bar
@@ -99,7 +103,11 @@ export function AnimatedTabBar({ state, emitter, navigateToTab, insets }: Bottom
   const bubbleStyle = useAnimatedStyle(() => {
     const cx = inset + (pos.value + 0.5) * tabWidth;
     const left = Math.max(CORNER + NOTCH_HALF, Math.min(width - CORNER - NOTCH_HALF, cx));
-    return { transform: [{ translateX: left - BUBBLE / 2 }] };
+    const idx = TAB_COLORS.map((_, i) => i);
+    return {
+      transform: [{ translateX: left - BUBBLE / 2 }],
+      backgroundColor: interpolateColor(pos.value, idx, TAB_COLORS),
+    };
   });
 
   return (
@@ -144,7 +152,7 @@ export function AnimatedTabBar({ state, emitter, navigateToTab, insets }: Bottom
             width: BUBBLE,
             height: BUBBLE,
             borderRadius: BUBBLE / 2,
-            backgroundColor: colors.primary700,
+            backgroundColor: TAB_COLORS[0],
             borderWidth: 5,
             borderColor: colors.surface,
             alignItems: 'center',
@@ -219,7 +227,7 @@ export function AnimatedTabBar({ state, emitter, navigateToTab, insets }: Bottom
                   marginTop: 3,
                   fontSize: 11,
                   fontFamily: focused ? fonts.bold : fonts.medium,
-                  color: focused ? colors.primary700 : colors.muted,
+                  color: focused ? TAB_COLORS[i % TAB_COLORS.length] : colors.muted,
                 }}
               >
                 {meta.label}

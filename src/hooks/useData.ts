@@ -45,6 +45,8 @@ export const useIndikator = () => useAsync((s) => s.getIndikator());
 export const useIndikatorDetail = (id: string) => useAsync((s) => s.getIndikatorById(id), [id]);
 export const usePublikasi = () => useAsync((s) => s.getPublikasi());
 export const useTabelKategori = () => useAsync((s) => s.getTabelKategori());
+export const useTabelBySubjek = (subjekId: string) => useAsync((s) => s.getTabelBySubjek(subjekId), [subjekId]);
+export const useTabelDetail = (id: string) => useAsync((s) => s.getTabelDetail(id), [id]);
 export const useInfografis = () => useAsync((s) => s.getInfografis());
 export const useBrs = () => useAsync((s) => s.getBrs());
 export const useBerita = () => useAsync((s) => s.getBerita());

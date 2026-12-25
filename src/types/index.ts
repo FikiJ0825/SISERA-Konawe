@@ -27,18 +27,46 @@ export type Publikasi = {
   warna: string;
 };
 
-export type TabelSubjek = { id: string; nama: string };
-export type TabelKategori = { id: string; nama: string; ikon: string; subjek: TabelSubjek[] };
+export type TabelSubjek = { id: string; nama: string; jumlah: number; ikon?: string };
+export type TabelKategori = { id: string; nama: string; ikon: string; warna: string; subjek: TabelSubjek[] };
+
+/** Satu tabel statistik pada daftar (belum berisi sel). */
+export type TabelItem = {
+  id: string;
+  judul: string;
+  subjekId: string;
+  /** ISO date (YYYY-MM-DD). */
+  diperbarui: string;
+  ukuran: string;
+  excelUrl?: string;
+  /** Rentang tahun data pada tabel, mis. "2016–2023" (bila diketahui). */
+  periode?: string;
+};
+
+/** `nilai` = angka asli (tanpa pemformatan) bila tersedia, dipakai saat ekspor Excel. */
+export type TabelSel = { teks: string; span: number; angka: boolean; nilai?: number };
+export type TabelBaris = { header: boolean; sel: TabelSel[] };
+/** Isi tabel siap tampil: lebar tiap kolom (px) dan baris-baris dengan sel yang sudah digabung (colspan). */
+export type TabelDetail = TabelItem & { subjek: string; lebar: number[]; baris: TabelBaris[]; satuan?: string; catatan?: string; formatAngka?: string };
 
 export type Infografis = {
   id: string;
   judul: string;
   tanggal: string;
   gambarUrl?: string;
+  /** Berkas gambar asli (resolusi penuh) untuk dibuka di luar app. */
+  unduhUrl?: string;
   warna: string;
 };
 
-export type Brs = { id: string; judul: string; tanggal: string; ringkasan: string };
+export type Brs = {
+  id: string;
+  judul: string;
+  tanggal: string;
+  ringkasan: string;
+  thumbnailUrl?: string;
+  pdfUrl?: string;
+};
 export type Berita = { id: string; judul: string; tanggal: string; ringkasan: string };
 export type JadwalRilis = { id: string; judul: string; tanggal: string; jenis: string };
 

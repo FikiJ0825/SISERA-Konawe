@@ -6,6 +6,8 @@ import type {
   JadwalRilis,
   Kontak,
   Publikasi,
+  TabelDetail,
+  TabelItem,
   TabelKategori,
 } from '@/types';
 
@@ -16,6 +18,8 @@ export interface DataSource {
   getIndikatorById(id: string): Promise<Indikator | undefined>;
   getPublikasi(): Promise<Publikasi[]>;
   getTabelKategori(): Promise<TabelKategori[]>;
+  getTabelBySubjek(subjekId: string): Promise<{ nama: string; tabel: TabelItem[] }>;
+  getTabelDetail(id: string): Promise<TabelDetail | undefined>;
   getInfografis(): Promise<Infografis[]>;
   getBrs(): Promise<Brs[]>;
   getBerita(): Promise<Berita[]>;

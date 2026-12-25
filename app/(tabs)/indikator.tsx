@@ -1,6 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { PressableScale as Pressable } from '@/components/motion';
 import { useState } from 'react';
 import { IndicatorRow } from '@/components/cards';
+import { Muncul } from '@/components/motion';
 import { Screen, ScreenHeader, StateView } from '@/components/ui';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useIndikator } from '@/hooks/useData';
@@ -30,8 +32,8 @@ export default function IndikatorStrategis() {
     >
       <View className="pt-5">
         <StateView loading={loading} error={error} empty={!loading && !error && list.length === 0} onRetry={reload} />
-        {list.map((it) => (
-          <IndicatorRow key={it.id} item={it} />
+        {list.map((it, i) => (
+          <Muncul key={it.id} index={i}><IndicatorRow item={it} /></Muncul>
         ))}
       </View>
     </Screen>

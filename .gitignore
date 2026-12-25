@@ -24,6 +24,12 @@ build/
 # Metro
 .metro-health-check*
 
+# Firebase (push Android/iOS) - dipasok lewat EAS file env, bukan git
+google-services.json
+GoogleService-Info.plist
+# Kunci service account Firebase (RAHASIA, untuk FCM di EAS)
+*firebase-adminsdk*.json
+
 # Environment & secrets (jangan commit kunci Supabase)
 .env
 .env.*
@@ -50,3 +56,18 @@ Thumbs.db
 
 # Sampel respons BPS (eksplorasi lokal)
 .bps-samples/
+
+# File sementara Supabase CLI
+supabase/.temp/
+
+# Dokumen hasil/laporan & bahan presentasi (file lokal, tidak perlu di GitHub)
+/*.docx
+/*.pptx
+/*.pdf
+/Screenshot *.png
+/openapi.yaml
+Referensi UI/ref logo*.jpg
+
+# Gambar hasil render untuk PPT (dibuat ulang oleh skrip docs/ppt)
+docs/ppt/iphone/
+docs/ppt/layar/

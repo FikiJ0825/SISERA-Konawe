@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useSegments } from 'expo-router';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import {
-  ActivityIndicator,
   Keyboard,
   Platform,
   Pressable,
@@ -16,7 +16,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, useLayout } from '@/hooks/useLayout';
-import { colors } from '@/theme';
+import { accent, colors } from '@/theme';
+import { DaftarSkeleton, PressableScale } from './motion';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 export const asIcon = (name: string | undefined, fallback: IconName = 'ellipse'): IconName =>
@@ -48,18 +49,20 @@ export function ScreenHeader({
   const insets = useSafeAreaInsets();
   return (
     <View className="overflow-hidden rounded-b-[32px] bg-primary-700 pb-6 px-5" style={{ paddingTop: insets.top + 12 }}>
+      <HeaderGradient />
       <HeaderDecor />
       <Container>
       <View className="flex-row items-center">
         {onBack ? (
-          <Pressable
+          <PressableScale
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            scaleTo={0.88}
             hitSlop={10}
             className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-white/15"
             accessibilityLabel="Kembali"
           >
             <Ionicons name="chevron-back" size={22} color="#fff" />
-          </Pressable>
+          </PressableScale>
         ) : null}
         <View className="flex-1">
           <Text className="font-extrabold text-[22px] leading-7 text-white" numberOfLines={2} maxFontSizeMultiplier={1.25}>
@@ -75,13 +78,52 @@ export function ScreenHeader({
   );
 }
 
-/** Garis gelombang dekoratif tipis seperti pada referensi UI 2. */
+/** Gradasi biru BPS untuk latar header (lebih cerah di kiri atas, lebih tua di kanan bawah). */
+export function HeaderGradient() {
+  return (
+    <LinearGradient
+      pointerEvents='none'
+      colors={[colors.primary500, colors.primary700, colors.primary800]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={StyleSheet.absoluteFill}
+    />
+  );
+}
+
+/** Lingkaran dekoratif header: memakai tiga warna logo BPS (biru, oranye, hijau) agar tidak monoton biru. */
 export function HeaderDecor() {
   return (
-    <View pointerEvents="none" className="absolute inset-0">
-      <View className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary-600/40" />
-      <View className="absolute -left-10 top-16 h-40 w-40 rounded-full bg-primary-500/20" />
-      <View className="absolute right-10 top-10 h-24 w-24 rounded-full border border-white/10" />
+    <View pointerEvents='none' className='absolute inset-0'>
+      <View className='absolute -right-16 -top-20 h-64 w-64 rounded-full' style={{ backgroundColor: 'rgba(242,140,40,0.22)' }} />
+      <View className='absolute -left-12 top-20 h-40 w-40 rounded-full' style={{ backgroundColor: 'rgba(76,175,80,0.18)' }} />
+      <View className='absolute right-10 top-10 h-24 w-24 rounded-full border border-white/20' />
+    </View>
+  );
+}
+
+/* ---------- Wadah ikon bervariasi ---------- */
+export const ICON_BADGE_SIZE = 44;
+
+/** Wadah ikon berwarna: selalu squircle dan ukuran sama di semua layar (hanya warna yang bervariasi). */
+export function IconBadge({
+  icon,
+  accent: a = 0,
+  size = ICON_BADGE_SIZE,
+  solid,
+}: {
+  icon: IconName;
+  accent?: number | { fg: string; bg: string };
+  size?: number;
+  /** true = latar penuh warna fg, ikon putih. */
+  solid?: boolean;
+}) {
+  const ac = typeof a === 'number' ? accent(a) : a;
+  return (
+    <View
+      style={{ width: size, height: size, borderRadius: size * 0.38, backgroundColor: solid ? ac.fg : ac.bg, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Ionicons name={icon} size={Math.round(size * 0.48)} color={solid ? '#FFFFFF' : ac.fg} />
     </View>
   );
 }
@@ -177,28 +219,41 @@ export function Card({ children, className = '', ...rest }: ViewProps & { classN
   );
 }
 
-const TILE_TINTS = [
-  { bg: colors.primary100, fg: colors.primary600 },
-  { bg: colors.orangeSoft, fg: colors.orange },
-  { bg: colors.greenSoft, fg: '#4E8F26' },
-];
+
+const TILE_RADIUS = 28;
 
 export function ShortcutTile({ label, icon, tint = 0, columns = 4, onPress }: { label: string; icon: IconName; tint?: number; columns?: number; onPress?: () => void }) {
-  const t = TILE_TINTS[tint % TILE_TINTS.length];
+  const t = accent(tint);
   return (
-    <Pressable onPress={onPress} className="items-center px-1.5 active:opacity-70" style={{ width: `${100 / columns}%` }} accessibilityRole="button" accessibilityLabel={label}>
-      <View className="w-full items-center justify-center rounded-[22px]" style={{ backgroundColor: t.bg, aspectRatio: 1.1, maxHeight: 76 }}>
+    <PressableScale onPress={onPress} haptic="ringan" scaleTo={0.93} className="items-center px-1.5" style={{ width: `${100 / columns}%` }} accessibilityRole="button" accessibilityLabel={label}>
+      <View className="w-full items-center justify-center" style={{ backgroundColor: t.bg, aspectRatio: 1.1, maxHeight: 76, borderRadius: TILE_RADIUS }}>
         <Ionicons name={icon} size={27} color={t.fg} />
       </View>
       <Text className="mt-2 text-center font-semibold text-[11.5px] leading-[15px] text-ink" numberOfLines={2} maxFontSizeMultiplier={1.15}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 /** Sampul buatan (gradasi + ikon) dipakai selama gambar asli belum tersedia dari API. */
-export function CoverArt({ color, icon = 'document-text', className = '', size, ratio }: { color: string; icon?: IconName; className?: string; size?: number; ratio?: number }) {
+export function CoverArt({
+  color,
+  icon = 'document-text',
+  className = '',
+  size,
+  ratio,
+  uri,
+}: {
+  color: string;
+  icon?: IconName;
+  className?: string;
+  /** Lebar sampul; tinggi mengikuti rasio 1:1,3 (potret). */
+  size?: number;
+  ratio?: number;
+  /** Gambar asli dari API; bila ada, menutupi sampul buatan (yang tetap jadi placeholder saat memuat). */
+  uri?: string;
+}) {
   return (
     <View
       className={`items-center justify-center overflow-hidden rounded-2xl ${className}`}
@@ -213,6 +268,17 @@ export function CoverArt({ color, icon = 'document-text', className = '', size, 
       <View className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white/15" />
       <View className="absolute -bottom-6 -left-4 h-20 w-20 rounded-full bg-black/10" />
       <Ionicons name={icon} size={size ? size * 0.4 : 28} color="rgba(255,255,255,0.95)" />
+      {uri ? (
+        <Image
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          contentPosition="top"
+          transition={200}
+          cachePolicy="disk"
+          recyclingKey={uri}
+        />
+      ) : null}
     </View>
   );
 }
@@ -230,10 +296,7 @@ function shade(hex: string) {
 export function StateView({ loading, error, empty, onRetry }: { loading?: boolean; error?: string; empty?: boolean; onRetry?: () => void }) {
   if (loading)
     return (
-      <View className="items-center py-14">
-        <ActivityIndicator color={colors.primary600} />
-        <Text className="mt-3 font-medium text-[13px] text-muted">Memuat data...</Text>
-      </View>
+      <DaftarSkeleton />
     );
   if (error)
     return (
@@ -242,9 +305,9 @@ export function StateView({ loading, error, empty, onRetry }: { loading?: boolea
         <Text className="mt-3 text-center font-semibold text-[14px] text-ink">Data belum bisa dimuat</Text>
         <Text className="mt-1 text-center font-regular text-[12.5px] text-muted">{error}</Text>
         {onRetry ? (
-          <Pressable onPress={onRetry} className="mt-4 rounded-full bg-primary-700 px-5 py-2.5">
+          <PressableScale onPress={onRetry} haptic="ringan" className="mt-4 rounded-full bg-primary-700 px-5 py-2.5">
             <Text className="font-bold text-[13px] text-white">Coba lagi</Text>
-          </Pressable>
+          </PressableScale>
         ) : null}
       </View>
     );

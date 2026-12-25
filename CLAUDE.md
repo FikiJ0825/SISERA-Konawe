@@ -6,7 +6,7 @@ Aplikasi mobile informasi data statistik strategis Kabupaten Konawe. Project Tug
 - Expo SDK 58, React Native 0.88, React 19, TypeScript
 - expo-router (layar di `app/`), NativeWind v4 (Tailwind 3)
 - Supabase (PostgreSQL, Storage, Auth) — hanya kunci **anon** di app
-- Distribusi: EAS (`@maf_logictech/sisera-konawe`), Node v24.15.0
+- Distribusi: EAS (`@maf_logic/sisera-konawe`), Node v24.15.0
 
 ## Perintah
 - `npm install` lalu `npx expo start` (scan QR dengan Expo Go)
