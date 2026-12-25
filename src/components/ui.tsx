@@ -15,6 +15,7 @@ import {
   type ViewProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { env } from '@/config/env';
 import { MAX_CONTENT_WIDTH, useLayout } from '@/hooks/useLayout';
 import { accent, colors } from '@/theme';
 import { DaftarSkeleton, PressableScale } from './motion';
@@ -65,7 +66,7 @@ export function ScreenHeader({
           </PressableScale>
         ) : null}
         <View className="flex-1">
-          <Text className="font-extrabold text-[22px] leading-7 text-white" numberOfLines={2} maxFontSizeMultiplier={1.25}>
+          <Text className="font-extrabold text-[22px] leading-7 text-white" numberOfLines={env.demo ? 3 : 2} maxFontSizeMultiplier={1.25}>
             {title}
           </Text>
           {subtitle ? <Text className="mt-0.5 font-medium text-[13px] text-primary-200" maxFontSizeMultiplier={1.25}>{subtitle}</Text> : null}

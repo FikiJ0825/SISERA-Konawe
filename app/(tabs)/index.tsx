@@ -9,6 +9,7 @@ import { Card, Container, HeaderDecor, HeaderGradient, IconBadge, SearchBar, Sec
 import { pesanDemo } from '@/components/PesanDemo';
 import { env } from '@/config/env';
 import { useBrs, useInfografis, useIndikator, useKontak, usePublikasi, useTabelKategori } from '@/hooks/useData';
+import { useHindariFab } from '@/hooks/useHindariFab';
 import { useLayout } from '@/hooks/useLayout';
 import { useNotifikasi } from '@/hooks/useNotifikasi';
 import { colors } from '@/theme';
@@ -39,6 +40,7 @@ export default function Beranda() {
   const infografis = useInfografis();
   const kontak = useKontak();
   const { belumDibaca } = useNotifikasi();
+  const fab = useHindariFab();
   const [tab, setTab] = useState<(typeof INFO_TABS)[number]>('Publikasi');
   const [refreshing, setRefreshing] = useState(false);
   const refresh = () => {
@@ -48,7 +50,7 @@ export default function Beranda() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-surface" {...keyboardScrollProps} contentContainerStyle={{ paddingBottom: tabBarSpace }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary700} colors={[colors.primary700]} />}>
+    <ScrollView className="flex-1 bg-surface" {...keyboardScrollProps} onScroll={env.demo ? fab.periksa : undefined} scrollEventThrottle={32} onContentSizeChange={env.demo ? fab.periksa : undefined} contentContainerStyle={{ paddingBottom: tabBarSpace }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary700} colors={[colors.primary700]} />}>
       {/* Hero */}
       <View className="overflow-hidden rounded-b-[36px] bg-primary-700 px-5 pb-7" style={{ paddingTop: insets.top + 14 }}>
         <HeaderGradient />
@@ -105,7 +107,7 @@ export default function Beranda() {
       )}
 
       {/* Pintasan */}
-      <View className="mt-3 px-3.5">
+      <View ref={fab.ref(0)} className="mt-3 px-3.5">
         <Card className="flex-row flex-wrap gap-y-4 px-1.5 py-5">
           {SHORTCUTS.map((s) => (
             <ShortcutTile key={s.label} label={s.label} icon={s.icon} tint={s.tint} columns={shortcutColumns} onPress={() => router.push(s.href)} />
@@ -115,7 +117,7 @@ export default function Beranda() {
 
       {/* Informasi terbaru */}
       <SectionHeader title="Informasi Terbaru" />
-      <View className="mx-5 mb-4 flex-row rounded-full bg-white p-1" style={{ shadowColor: colors.primary900, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
+      <View ref={fab.ref(1)} className="mx-5 mb-4 flex-row rounded-full bg-white p-1" style={{ shadowColor: colors.primary900, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
         {INFO_TABS.map((t) => (
           <Pressable key={t} onPress={() => setTab(t)} className={`h-10 flex-1 items-center justify-center rounded-full ${tab === t ? 'bg-orange' : ''}`}>
             <Text className={`font-bold text-[13px] ${tab === t ? 'text-white' : 'text-muted'}`}>{t}</Text>

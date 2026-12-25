@@ -1,22 +1,22 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 import { PressableScale as Pressable } from '@/components/motion';
-import { MAX_CONTENT_WIDTH, TAB_BAR_BASE_HEIGHT, useLayout } from '@/hooks/useLayout';
+import { jarakBawahFab, UKURAN_FAB as SIZE, useFabMenutupi } from '@/hooks/useHindariFab';
+import { MAX_CONTENT_WIDTH, useLayout } from '@/hooks/useLayout';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { bukaWhatsApp } from '@/lib/whatsapp';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-const SIZE = 58;
 
 /** Tombol WhatsApp Walistik (chat langsung) yang melayang di atas tab bar. */
 export function WalistikFab() {
   const insets = useSafeAreaInsets();
   const { width } = useLayout();
   const keyboard = useKeyboardVisible();
-  if (keyboard) return null;
+  const menutupi = useFabMenutupi();
+  if (keyboard || menutupi) return null;
   const sisi = Math.max(16, (width - MAX_CONTENT_WIDTH) / 2 + 16);
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', right: sisi, bottom: TAB_BAR_BASE_HEIGHT + Math.max(insets.bottom, 8) + 10 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', right: sisi, bottom: jarakBawahFab(insets.bottom) }}>
       <Pressable
         onPress={() => bukaWhatsApp('Halo Walistik BPS Kabupaten Konawe, saya ingin bertanya tentang data statistik.')}
         accessibilityRole="button"
