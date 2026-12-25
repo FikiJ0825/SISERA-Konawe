@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 import { Card, IconBadge, Screen, ScreenHeader, type IconName } from '@/components/ui';
+import { env } from '@/config/env';
 import { useNotifikasi, type Notif } from '@/hooks/useNotifikasi';
 import { JAM_PENGINGAT, isExpoGo, pengingatTersedia, pushTersedia } from '@/lib/pushNotifikasi';
 import { colors } from '@/theme';
@@ -87,7 +88,9 @@ function PengaturanNotifikasi() {
         accent={0}
         judul="Data baru BPS"
         ket={
-          pushTersedia
+          env.demo
+            ? 'Fitur ini aktif di aplikasi resmi.'
+            : pushTersedia
             ? 'Kabar saat ada publikasi, BRS, atau infografis baru, walau aplikasi ditutup.'
             : isExpoGo
               ? 'Hanya tersedia di aplikasi hasil build (APK), tidak di Expo Go.'
@@ -102,7 +105,7 @@ function PengaturanNotifikasi() {
         icon="alarm"
         accent={1}
         judul="Pengingat harian"
-        ket={pengingatTersedia ? `Setiap hari pukul ${jam} untuk melihat data terbaru.` : 'Tidak tersedia di perangkat ini.'}
+        ket={env.demo ? 'Fitur ini aktif di aplikasi resmi.' : pengingatTersedia ? `Setiap hari pukul ${jam} untuk melihat data terbaru.` : 'Tidak tersedia di perangkat ini.'}
         nilai={pengingatAktif}
         nonaktif={!pengingatTersedia || sibuk}
         onUbah={(v) => ubah(aturPengingat, v)}

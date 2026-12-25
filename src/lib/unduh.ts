@@ -1,4 +1,5 @@
 import { Alert, Linking, Platform } from 'react-native';
+import { env } from '@/config/env';
 import { colors } from '@/theme';
 import type { TabelDetail } from '@/types';
 
@@ -61,7 +62,7 @@ export async function buatXlsx(t: TabelDetail): Promise<ArrayBuffer> {
   }
 
   baris.push(isi());
-  baris.push(gabung('Sumber: BPS Kabupaten Konawe (diunduh lewat aplikasi SI LAIKA)', jumlahKolom, { textColor: colors.muted, fontSize: 9 }));
+  baris.push(gabung(env.demo ? 'Demo portofolio, data contoh, bukan data resmi BPS' : 'Sumber: BPS Kabupaten Konawe (diunduh lewat aplikasi SI LAIKA)', jumlahKolom, { textColor: colors.muted, fontSize: 9 }));
   if (t.catatan) baris.push(gabung(t.catatan, jumlahKolom, { textColor: colors.muted, fontSize: 9, wrap: true }));
 
   const kolom = t.lebar.map((w, i) => ({ width: i === 0 ? Math.max(18, Math.round(w / 6.5)) : Math.max(12, Math.round(w / 7)) }));

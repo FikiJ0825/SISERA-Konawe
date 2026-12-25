@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { PressableScale as Pressable } from '@/components/motion';
 import { Field } from '@/components/form';
+import { env } from '@/config/env';
 import { DatePicker, formatTanggal, TimePicker } from '@/components/pickers';
 import { Card, IconBadge, Screen, ScreenHeader } from '@/components/ui';
 import { bukaWhatsApp } from '@/lib/whatsapp';
@@ -126,7 +127,9 @@ export default function Konsultasi() {
             <Text className="ml-2 font-bold text-[14px] text-white">Kirim ke WhatsApp Admin</Text>
           </Pressable>
           <Text className="mt-3 text-center font-medium text-[11.5px] leading-4 text-muted">
-            Anda akan diarahkan ke WhatsApp admin dengan pesan terisi. Data tidak disimpan di aplikasi.
+            {env.demo
+              ? 'Versi demo: pengiriman tidak aktif dan data tidak disimpan.'
+              : 'Anda akan diarahkan ke WhatsApp admin dengan pesan terisi. Data tidak disimpan di aplikasi.'}
           </Text>
         </Card>
       </View>

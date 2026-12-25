@@ -3,11 +3,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { AngkaNaik, PressableScale as Pressable } from '@/components/motion';
+import { env } from '@/config/env';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useLayout } from '@/hooks/useLayout';
 import { accentFor, colors } from '@/theme';
 import type { Brs, Indikator, Infografis, Publikasi } from '@/types';
 import { ImagePreview } from './ImagePreview';
+import { pesanDemo } from './PesanDemo';
 import { Card, CoverArt, IconBadge, asIcon, formatTanggal } from './ui';
 
 // Warna latar kartu indikator di carousel Beranda (bergantian; semua cukup gelap untuk teks putih).
@@ -81,11 +83,17 @@ export function IndicatorRow({ item }: { item: Indikator }) {
   );
 }
 
+/** Buka berkas PDF; di versi demo berkasnya tidak ada, jadi tampilkan penjelasan. */
+function bukaPdf(url?: string) {
+  if (env.demo) pesanDemo('Berkas PDF diambil dari server BPS dan tidak disertakan di versi demo.');
+  else if (url) Linking.openURL(url);
+}
+
 export function PublicationRow({ item }: { item: Publikasi }) {
   return (
     <Pressable
-      onPress={() => item.pdfUrl && Linking.openURL(item.pdfUrl)}
-      disabled={!item.pdfUrl}
+      onPress={() => bukaPdf(item.pdfUrl)}
+      disabled={!env.demo && !item.pdfUrl}
       className=""
       accessibilityRole="button"
       accessibilityLabel={`Buka publikasi ${item.judul}`}
@@ -101,7 +109,7 @@ export function PublicationRow({ item }: { item: Publikasi }) {
             <Text className="ml-1 font-medium text-[12px] text-muted">{formatTanggal(item.tanggalRilis)}</Text>
           </View>
         </View>
-        {item.pdfUrl ? (
+        {env.demo || item.pdfUrl ? (
           <View className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-primary-100">
             <Ionicons name="download-outline" size={18} color={colors.primary700} />
           </View>
@@ -115,8 +123,8 @@ export function PublicationRow({ item }: { item: Publikasi }) {
 export function BrsCard({ item }: { item: Brs }) {
   return (
     <Pressable
-      onPress={() => item.pdfUrl && Linking.openURL(item.pdfUrl)}
-      disabled={!item.pdfUrl}
+      onPress={() => bukaPdf(item.pdfUrl)}
+      disabled={!env.demo && !item.pdfUrl}
       className=""
       accessibilityRole="button"
       accessibilityLabel={`Buka BRS ${item.judul}`}

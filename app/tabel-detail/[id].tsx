@@ -4,6 +4,7 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 import { TombolUnduh, type StatusUnduh } from '@/components/motion';
 import { buatXlsx, konfirmasiUnduh, namaBerkasAman, simpanDanBagikan } from '@/lib/unduh';
 import { Card, Screen, ScreenHeader, StateView, formatTanggal } from '@/components/ui';
+import { env } from '@/config/env';
 import { useTabelDetail } from '@/hooks/useData';
 import { colors } from '@/theme';
 
@@ -86,7 +87,7 @@ export default function TabelDetail() {
               </ScrollView>
             </Card>
             {data.catatan ? <Text className="mt-3 font-regular text-[11.5px] leading-4 text-muted">{data.catatan}</Text> : null}
-            <Text className="mt-3 font-regular text-[11.5px] text-muted">Sumber: BPS Kabupaten Konawe</Text>
+            <Text className="mt-3 font-regular text-[11.5px] text-muted">{env.demo ? 'Data contoh untuk demo, bukan data resmi BPS' : 'Sumber: BPS Kabupaten Konawe'}</Text>
           </>
         ) : null}
       </View>

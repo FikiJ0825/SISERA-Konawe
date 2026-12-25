@@ -6,6 +6,7 @@ import { Linking, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Muncul, PressableScale as Pressable } from '@/components/motion';
 import { BrsCard, IndicatorCard, InfografisCard, PublicationRow } from '@/components/cards';
 import { Card, Container, HeaderDecor, HeaderGradient, IconBadge, SearchBar, SectionHeader, ShortcutTile, StateView, asIcon, keyboardScrollProps, type IconName } from '@/components/ui';
+import { pesanDemo } from '@/components/PesanDemo';
 import { env } from '@/config/env';
 import { useBrs, useInfografis, useIndikator, useKontak, usePublikasi, useTabelKategori } from '@/hooks/useData';
 import { useLayout } from '@/hooks/useLayout';
@@ -83,7 +84,7 @@ export default function Beranda() {
           <Ionicons name="location" size={14} color="#fff" />
           <Text className="ml-1.5 font-semibold text-[12px] text-white">Wilayah: {env.namaWilayah}</Text>
         </View>
-        {env.dataSource === 'mock' ? (
+        {env.dataSource === 'mock' && !env.demo ? (
           <Text className="mt-3 font-medium text-[11px] text-primary-200">Mode data contoh · bukan data resmi</Text>
         ) : null}
         </Container>
@@ -179,7 +180,9 @@ function ContactLine({ icon, text, href }: { icon: IconName; text?: string; href
     </>
   );
   return href ? (
-    <Pressable onPress={() => Linking.openURL(href)} className="mt-3 flex-row items-start" accessibilityRole="link">
+    <Pressable
+      onPress={() => (env.demo ? pesanDemo('Di versi demo, telepon dan email layanan BPS tidak dibuka.') : Linking.openURL(href))}
+      className="mt-3 flex-row items-start" accessibilityRole="link">
       {body}
     </Pressable>
   ) : (

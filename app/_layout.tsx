@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { LogoPrivasi } from '@/components/LogoPrivasi';
+import { LabelDemo, PesanDemoHost } from '@/components/PesanDemo';
 import { BookmarkProvider } from '@/hooks/useBookmarks';
 import { NotifikasiProvider } from '@/hooks/useNotifikasi';
 import { colors } from '@/theme';
@@ -35,6 +36,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: splashDone ? colors.surface : '#FFFFFF' }}>
+      <LabelDemo />
       {ready && (
         <BookmarkProvider>
           <NotifikasiProvider>
@@ -49,6 +51,7 @@ export default function RootLayout() {
           </NotifikasiProvider>
         </BookmarkProvider>
       )}
+      <PesanDemoHost />
       <LogoPrivasi />
       {!splashDone && <AnimatedSplash ready={ready} onFinish={() => setSplashDone(true)} />}
     </GestureHandlerRootView>

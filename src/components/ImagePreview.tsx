@@ -13,6 +13,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { env } from '@/config/env';
+import { LabelDemo } from './PesanDemo';
 import { formatTanggal } from './ui';
 
 /**
@@ -40,7 +42,8 @@ export function ImagePreview({
   const [zoomed, setZoomed] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const areaTinggi = height - insets.top - insets.bottom - 150;
+  // Di versi demo, label di atas pratinjau memakan sedikit tinggi.
+  const areaTinggi = height - insets.top - insets.bottom - (env.demo ? 190 : 150);
 
   const toggleZoom = () => {
     // zoomToRect hanya ada di iOS; Android memakai pembesaran lewat pinch bawaan ScrollView.
@@ -55,6 +58,7 @@ export function ImagePreview({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1" style={{ backgroundColor: 'rgba(8,20,32,0.94)' }}>
+        <LabelDemo />
         <View className="flex-row items-center px-4" style={{ paddingTop: insets.top + 8, height: insets.top + 60 }}>
           <Text className="flex-1 pr-3 font-bold text-[14px] leading-5 text-white" numberOfLines={2}>
             {judul}
@@ -92,6 +96,12 @@ export function ImagePreview({
                 onLoadEnd={() => setLoading(false)}
                 accessibilityLabel={judul}
               />
+            ) : env.demo ? (
+              <View className="flex-1 items-center justify-center px-8">
+                <Ionicons name="image-outline" size={40} color="#fff" />
+                <Text className="mt-3 text-center font-bold text-[14px] text-white">Fitur ini aktif di aplikasi resmi</Text>
+                <Text className="mt-1 text-center font-medium text-[12.5px] text-white/70">Gambar infografis diambil dari server BPS dan tidak disertakan di versi demo.</Text>
+              </View>
             ) : null}
             {loading && uri ? (
               <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
@@ -104,7 +114,7 @@ export function ImagePreview({
         <View className="flex-row items-center px-4" style={{ paddingBottom: insets.bottom + 14, paddingTop: 10 }}>
           <View className="flex-1 pr-3">
             {tanggal ? <Text className="font-medium text-[12px] text-white/75">{formatTanggal(tanggal)}</Text> : null}
-            <Text className="mt-0.5 font-regular text-[11.5px] text-white/55">Cubit atau ketuk dua kali untuk memperbesar</Text>
+            {env.demo && !uri ? null : <Text className="mt-0.5 font-regular text-[11.5px] text-white/55">Cubit atau ketuk dua kali untuk memperbesar</Text>}
           </View>
           {asliUrl ? (
             <Pressable

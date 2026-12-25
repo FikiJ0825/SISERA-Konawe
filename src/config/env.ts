@@ -5,22 +5,28 @@ export type DataSourceKind = 'mock' | 'api';
 
 const raw = process.env.EXPO_PUBLIC_DATA_SOURCE;
 
+/** Versi web portofolio: data contoh saja, tanpa server dan tanpa nomor layanan BPS. */
+const demo = process.env.EXPO_PUBLIC_DEMO === 'true';
+
 export const env = {
-  dataSource: (raw === 'api' ? 'api' : 'mock') as DataSourceKind,
+  demo,
+  dataSource: (!demo && raw === 'api' ? 'api' : 'mock') as DataSourceKind,
   /** URL proxy/backend yang meneruskan permintaan ke WebAPI BPS. Kosong = belum dipasang. */
-  apiBaseUrl: (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, ''),
+  apiBaseUrl: demo ? '' : (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, ''),
   /** Kode wilayah BPS untuk Kab. Konawe. Verifikasi lewat endpoint daftar domain WebAPI BPS. */
   domainCode: process.env.EXPO_PUBLIC_BPS_DOMAIN_CODE ?? '',
   /** Kunci anon Supabase (publik by design) untuk memanggil Edge Function proxy. */
-  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  supabaseAnonKey: demo ? '' : (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ''),
   /** URL project Supabase. Bila kosong, diambil dari URL proxy (https://<ref>.supabase.co/functions/v1/...). */
-  supabaseUrl: (
-    process.env.EXPO_PUBLIC_SUPABASE_URL ||
-    (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').match(/^https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0] ||
-    ''
-  ).replace(/\/$/, ''),
+  supabaseUrl: demo
+    ? ''
+    : (
+        process.env.EXPO_PUBLIC_SUPABASE_URL ||
+        (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').match(/^https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0] ||
+        ''
+      ).replace(/\/$/, ''),
   /** Nomor WhatsApp layanan BPS Konawe (Walistik dan admin konsultasi), format internasional tanpa + atau spasi. */
-  waNumber: (process.env.EXPO_PUBLIC_WA_NUMBER ?? '6282211117403').replace(/\D/g, ''),
+  waNumber: demo ? '' : (process.env.EXPO_PUBLIC_WA_NUMBER ?? '6282211117403').replace(/\D/g, ''),
   namaWilayah: 'Kab. Konawe',
   namaApp: 'SI LAIKA',
 };
