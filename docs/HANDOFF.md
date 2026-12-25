@@ -2,7 +2,7 @@
 
 Perbarui file ini di akhir setiap sesi kerja, lalu commit dan push.
 
-**Terakhir diperbarui:** 2026-12-18 (laptop)
+**Terakhir diperbarui:** 2026-12-25 (laptop)
 
 ## Status
 Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supabase sudah di-deploy serta lolos uji (publikasi, indikator, SIMDASI = 200; domain lain dan path liar = 400; tanpa kunci anon = 401). Tinggal uji tiap tab di Expo Go dengan `EXPO_PUBLIC_DATA_SOURCE=api`. Default app tetap `mock`.
@@ -88,6 +88,12 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 - **Motion** (`src/components/motion.tsx`, hanya Reanimated, tanpa modul native baru): `PressableScale` (mengecil + pantul + haptic opsional; tidak boleh `style` berbentuk fungsi) menggantikan `Pressable` hampir di semua layar; `Muncul` (daftar muncul bergantian), `PanahPutar`/`PanelBuka` (kategori Tabel, dropdown Konsultasi), `AngkaNaik` (indikator), garis `TrendChart` tergambar, `DaftarSkeleton` menggantikan spinner di `StateView`. Mengikuti pengaturan "kurangi gerakan".
 - **Logo di daftar aplikasi terbuka** (gradasi biru BPS + logo di tile putih): Android lewat config plugin `plugins/withLogoRecents.js` (windowBackground tema = `silaika_recents_bg`, `setRecentsScreenshotEnabled(false)` di Android 13+, `FLAG_SECURE` hanya selama onPause). iOS lewat `src/components/LogoPrivasi.tsx` (AppState). Screenshot saat app dipakai tetap boleh. **Belum diuji di perangkat**: plugin sudah dicek lewat `expo prebuild` (kode terbentuk benar) tapi tampilan recents nyata hanya bisa dilihat di APK; bila di HP tertentu pratinjau tampil hitam/kosong, itu perilaku FLAG_SECURE tanpa snapshot tema.
 - Kembalikan `package.json` scripts `android`/`ios` bila `expo prebuild` mengubahnya menjadi `expo run:*`.
+
+## Sesi 2026-12-25: versi web portofolio (branch `feature/web-demo`, belum di-push/deploy)
+- Mode demo hanya aktif bila `EXPO_PUBLIC_DEMO=true`: dipaksa `mock`, tanpa URL/kunci Supabase dan nomor WA; label "data contoh" di semua layar; WhatsApp, telepon, email, PDF, dan gambar infografis menampilkan "Fitur ini aktif di aplikasi resmi"; tombol Walistik disembunyikan saat menutupi menu Beranda.
+- `npm run build:demo` -> `dist/` (`scripts/build-demo.js` tidak membaca `.env`; `scripts/siapkan-web.js` mengganti folder `node_modules` di `dist/assets` menjadi `vendor` untuk Cloudflare Pages).
+- Deploy (menunggu izin user dan pembimbing BPS): `npx wrangler pages deploy dist --project-name silaika-demo --branch main`.
+- Belum diuji di HP fisik/Safari dan di Cloudflare Pages.
 
 ## Langkah berikutnya
 - Proxy sudah di-deploy. Di perangkat lain, isi `.env`: `EXPO_PUBLIC_API_BASE_URL=https://<ref>.supabase.co/functions/v1/bps-proxy`, `EXPO_PUBLIC_DATA_SOURCE=api`, `EXPO_PUBLIC_BPS_DOMAIN_CODE=7403`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (kunci anon JWT `eyJ...`, bukan `service_role`)
