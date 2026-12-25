@@ -1,0 +1,10 @@
+// Deploy versi web demo (hasil `npm run build:demo`) ke Cloudflare Workers.
+{
+  "name": "silaika-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Refresh di halaman dalam tetap memuat app, bukan 404.
+    "not_found_handling": "single-page-application"
+  }
+}
