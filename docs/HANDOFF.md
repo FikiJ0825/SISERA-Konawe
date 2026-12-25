@@ -101,3 +101,4 @@ Integrasi WebAPI BPS (domain Kab. Konawe `7403`) selesai di kode dan proxy Supab
 ## Catatan
 - File docx/pptx laporan berada di folder proyek laptop dan belum masuk git; pindahkan manual (Drive/flashdisk) bila perlu di PC.
 - Setup PC: `npm install`, salin `.env.example` ke `.env`, samakan Node v24. `BPS_API_KEY` hanya untuk skrip lokal; jangan beri prefix `EXPO_PUBLIC_`.
+- 2026-12-25 (PC): `origin/main` sudah di-merge ke `PC-silaika`; `npm install` dan `tsc --noEmit` lolos di PC. `.env` di PC belum dibuat.
